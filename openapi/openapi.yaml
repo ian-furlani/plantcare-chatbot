@@ -59,7 +59,7 @@ paths:
     get:
       tags: [chats]
       operationId: getSingleChat
-      description: Returns users chat specified with chat-id
+      summary: Returns users chat specified with chat-id
       responses:
         "200":
           description: Chat specified by chat-id
@@ -72,3 +72,19 @@ paths:
     post:
       tags: [chats]
       operationId: sendSpecificMessage
+      summary: Send users message to chat with specified chat-id
+      requestBody: 
+        required: true
+        content: 
+          application/json:
+            schema:
+              $ref: #TODO message resource
+      responses: 
+        "200": 
+          description: Response to prompt
+          content: 
+            application/json: 
+              schema: 
+                $ref: #TODO schema for prompt resource
+        "400": 
+## TODO endpoint for message with specific plant, endpoint for creating a new chat
