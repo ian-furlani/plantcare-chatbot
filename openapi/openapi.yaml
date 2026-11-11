@@ -28,21 +28,24 @@ paths:
            $ref: #TODO unauthorized access
     post:
       tags: [chats]
-      operationId: sendGeneralMessage
-      summary: Sends users message in the general chat
+      operationId: createNewChat
+      summary: Creates a new chat instance
       requestBody: 
-        required: true
+        required: false
         content: 
           application/json:
             schema:
-              $ref: #TODO message resource
+              $ref: #plant id -> save the plant id in the model of the chat. 
+                    # subsequent messages will append context based on this field
       responses:
         "200": 
             description: Response to users message
             content:
               application/json:
                 schema:
-                  $ref: # message resource
+                  allOf:
+                    - $ref: # message resource
+                    - $ref: #chat-id
         "400":
           $ref: #TODO schema for bad request 
   /users/chats/{chat-id}:
@@ -69,4 +72,3 @@ paths:
     post:
       tags: [chats]
       operationId: sendSpecificMessage
-## TODO endpoint for message with specific plant, endpoint for creating a new chat
