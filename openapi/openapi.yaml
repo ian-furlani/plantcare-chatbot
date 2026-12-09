@@ -1,6 +1,9 @@
 openapi: 3.1.0
 info: 
   title: PlantCare - ChatBot
+  license:
+    name: MIT
+    url: https://opensource.org/license/MIT
   version: 1.0.0
   description: Get insights into the state of your plant 
   contact: 
@@ -23,9 +26,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: #TODO schema for a list of chat resources
-        "401":
-           $ref: #TODO unauthorized access
+                $ref: '#/components/schemas/ChatList'
+        "400":
+           $ref: 'components/responses/BadRequest.yaml'
     post:
       tags: [chats]
       operationId: createNewChat
@@ -35,19 +38,19 @@ paths:
         content: 
           application/json:
             schema:
-              $ref: #plant id -> save the plant id in the model of the chat. 
-                    # subsequent messages will append context based on this field
+              $ref: '#/components/schemas/Message'
       responses:
-        "200": 
+        "201": 
             description: Response to users message
+            headers:
+              Location:
+                schema: {type: string, format: uri}
             content:
               application/json:
                 schema:
-                  allOf:
-                    - $ref: # message resource
-                    - $ref: #chat-id
+                  $ref: '#/components/schemas/Chat'
         "400":
-          $ref: #TODO schema for bad request 
+          $ref: 'components/responses/BadRequest.yaml'
   /users/chats/{chat-id}:
     parameters:
       - name: chat-id
@@ -66,25 +69,64 @@ paths:
           content:
             application/json:
               schema:
-                $ref: #TODO schema for single chat resource
-        "401":
-            $ref: #TODO schema for unauthorized access 
+                $ref: '#/components/schemas/Chat'
+        "400":
+            $ref: 'components/responses/BadRequest.yaml' 
     post:
       tags: [chats]
-      operationId: sendSpecificMessage
+      operationId: createNewMessage
       summary: Send users message to chat with specified chat-id
       requestBody: 
         required: true
         content: 
           application/json:
             schema:
-              $ref: #TODO message resource
+              $ref: '#/components/schemas/Message'
       responses: 
-        "200": 
+        "201": 
           description: Response to prompt
+          headers:
+            Location:
+              schema: {type: string, format: uri}
           content: 
             application/json: 
               schema: 
-                $ref: #TODO schema for prompt resource
+                $ref: '#/components/schemas/Message'
         "400": 
+          $ref: 'components/responses/BadRequest.yaml'
+components:
+  schemas:
+    Chat:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+          format: uuid
+        messages:
+          type: array 
+          items:
+            $ref: '#/components/schemas/Message'
+        title:
+          type: string
+    Message:
+      type: object
+      required: [id, chat_id]
+      properties:
+        id:
+          type: string
+          format: uuid
+        chat_id:
+          type: string
+          format: uuid
+          description: foreign key specifying Chat.id
+        content:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    ChatList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Chat'
 ## TODO endpoint for message with specific plant, endpoint for creating a new chat
