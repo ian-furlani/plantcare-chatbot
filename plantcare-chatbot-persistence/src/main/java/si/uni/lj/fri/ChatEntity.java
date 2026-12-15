@@ -6,7 +6,7 @@ import java.util.UUID;
 import java.time.OffsetDateTime;
 
 @Entity
-@Table(name = "chat")
+@Table(name = "chats")
 public class ChatEntity {
     
     @Id

@@ -6,7 +6,7 @@ import java.util.UUID;
 import java.time.OffsetDateTime;
 
 @Entity
-@Table(name="message")
+@Table(name="messages")
 public class MessageEntity {
     
     @Id
@@ -14,8 +14,8 @@ public class MessageEntity {
     
     /* specifies the sender of the message */
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private MessageRole role;
+    @Column(name ="sender_role", nullable = false)
+    private MessageRole senderRole;
     
     @ManyToOne
     @JoinColumn(name = "chat_id", nullable = false)
@@ -25,6 +25,6 @@ public class MessageEntity {
     private OffsetDateTime timestamp;
     
     @Column(nullable = false)
-    private String text;
+    private String contents;
     
 }
