@@ -7,6 +7,8 @@ import dev.langchain4j.service.UserMessage;
 
 import io.quarkiverse.langchain4j.RegisterAiService;
 
+import io.smallrye.mutiny.Multi;
+
 @RegisterAiService
 @ApplicationScoped
 @SystemMessage("""
@@ -16,5 +18,5 @@ import io.quarkiverse.langchain4j.RegisterAiService;
  """)
 public interface ChatbotAiService {
     
-    public String sendPrompt(@UserMessage String prompt);
+    public Multi<String> sendPrompt(@UserMessage String prompt);
 }

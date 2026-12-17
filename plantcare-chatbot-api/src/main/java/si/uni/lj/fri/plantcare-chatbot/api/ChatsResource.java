@@ -7,6 +7,8 @@ import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
 
 import jakarta.inject.Inject;
 
+import io.smallrye.mutiny.Multi;
+
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -23,9 +25,7 @@ public class ChatsResource implements ChatsApi {
                                   String content, String timestamp) {
         Message message = new Message(messageId, chatId);
         
-        String response = chats.sendMessage(content);
-        
-        message.setContent(response);
+        message.setContent(content);
         message.setTimestamp(OffsetDateTime.parse(timestamp));
         return message;
     }
@@ -38,12 +38,8 @@ public class ChatsResource implements ChatsApi {
     }
 
     @Override
-    public Chat createNewChat(Message message) {
-        return createChat(
-            UUID.randomUUID(),
-            List.of(message),
-            "Chat number 3"
-        );
+    public Multi<String> createNewChat(Message message) {
+        return chats.sendMessage("Give me tips on how to take care of mostera");
     }
 
     @Override
