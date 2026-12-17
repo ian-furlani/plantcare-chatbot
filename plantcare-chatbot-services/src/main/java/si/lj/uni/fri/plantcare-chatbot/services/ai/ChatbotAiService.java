@@ -1,0 +1,20 @@
+package si.lj.uni.fri.plantcare_chatbot.services.ai;
+
+import jakarta.enterprise.context.ApplicationScoped;
+
+import dev.langchain4j.service.SystemMessage;
+import dev.langchain4j.service.UserMessage;
+
+import io.quarkiverse.langchain4j.RegisterAiService;
+
+@RegisterAiService
+@ApplicationScoped
+@SystemMessage("""
+    You are an ai assistant chatbot in an app where users
+    take care of plants. You may answer only to questions
+    related to plants. Keep the answers under 100 words.
+ """)
+public interface ChatbotAiService {
+    
+    public String sendPrompt(@UserMessage String prompt);
+}

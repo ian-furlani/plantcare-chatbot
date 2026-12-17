@@ -1,14 +1,20 @@
-
 package si.uni.lj.fri.plantcare_chatbot.api;
 
 import si.uni.lj.fri.plantcare_chatbot.model.Chat;
 import si.uni.lj.fri.plantcare_chatbot.model.Message;
+
+import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
+
+import jakarta.inject.Inject;
 
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
 public class ChatsResource implements ChatsApi {
+    
+    @Inject
+    ChatsService chats;
 
     private final UUID id1 = UUID.randomUUID();
     private final UUID id2 = UUID.randomUUID();
@@ -16,7 +22,10 @@ public class ChatsResource implements ChatsApi {
     private Message createMessage(UUID messageId, UUID chatId,
                                   String content, String timestamp) {
         Message message = new Message(messageId, chatId);
-        message.setContent(content);
+        
+        String response = chats.sendMessage(content);
+        
+        message.setContent(response);
         message.setTimestamp(OffsetDateTime.parse(timestamp));
         return message;
     }

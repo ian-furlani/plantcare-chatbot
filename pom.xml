@@ -35,6 +35,13 @@
                 <scope>import</scope>
             </dependency>
             <dependency>
+                <groupId>${quarkus.platform.group-id}</groupId>
+                <artifactId>quarkus-langchain4j-bom</artifactId> 
+                <version>${quarkus.platform.version}</version> 
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
                 <groupId>${project.groupId}</groupId>
                 <artifactId>plantcare-chatbot-persistence</artifactId>
                 <version>${project.version}</version>
@@ -46,8 +53,6 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
-
-
 
     <build>
         <plugins>
