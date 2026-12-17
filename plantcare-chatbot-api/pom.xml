@@ -105,6 +105,9 @@
                                 <useSwaggerAnnotations>false</useSwaggerAnnotations>
                                 <openApiNullable>false</openApiNullable>
                             </configOptions>
+                            <templateDirectory>
+                                ${project.basedir}/../openapi/openapi-templates
+                            </templateDirectory>
                         </configuration>
                     </execution>
                 </executions>

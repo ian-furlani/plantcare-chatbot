@@ -32,6 +32,7 @@ paths:
     post:
       tags: [chats]
       operationId: createNewChat
+      x-use-multi: true
       summary: Creates a new chat instance
       requestBody: 
         required: false
