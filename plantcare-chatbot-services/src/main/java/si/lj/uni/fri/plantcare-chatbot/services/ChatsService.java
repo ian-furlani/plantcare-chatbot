@@ -5,6 +5,8 @@ import si.lj.uni.fri.plantcare_chatbot.services.ai.ChatbotAiService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import io.smallrye.mutiny.Multi;
+
 @ApplicationScoped
 public class ChatsService {
     
@@ -13,7 +15,7 @@ public class ChatsService {
     
     public ChatsService() {}
     
-    public String sendMessage(String prompt) {
+    public Multi<String> sendMessage(String prompt) {
         return chatbot.sendPrompt(prompt);
     }
 }
