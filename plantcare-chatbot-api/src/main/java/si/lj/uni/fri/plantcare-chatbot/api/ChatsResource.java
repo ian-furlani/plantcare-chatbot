@@ -2,10 +2,8 @@ package si.lj.uni.fri.plantcare_chatbot.api;
 
 import si.lj.uni.fri.plantcare_chatbot.model.Chat;
 import si.lj.uni.fri.plantcare_chatbot.model.Message;
-import si.lj.uni.fri.plantcare_chatbot.model.NewMessage;
 
-//~ import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
-import si.lj.uni.fri.plantcare_chatbot.services.ai.ChatbotAiService;
+import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
 
 import jakarta.inject.Inject;
 
@@ -20,93 +18,46 @@ import java.util.UUID;
 @ApplicationScoped
 public class ChatsResource implements ChatsApi {
     
-    //~ @Inject
-    //~ ChatsService chats;
-    
-    // used only for testing purposes. This class will be called
-    // through ChatsService methods
     @Inject
-    ChatbotAiService chatbotTest;
+    ChatsService chats;
+    
+    // for now we use mock user id as we haven't yet implemented 
+    // jwt tokens and can't extract the id from it
+    UUID mockUserId = UUID.randomUUID();
 
-    private final UUID id1 = UUID.randomUUID();
-    private final UUID id2 = UUID.randomUUID();
-
-    private Message createMessage(UUID messageId,
-                                  String content, String timestamp) {
-        Message message = new Message();
-        message.setId(messageId);
-        message.setContent(content);
-        message.setTimestamp(OffsetDateTime.parse(timestamp));
-        return message;
-    }
-
-    private Chat createChat(UUID id, List<Message> messages, String name) {
-        Chat chat = new Chat(id);
-        chat.setMessages(messages);
-        chat.setTitle(name);
-        return chat;
+    @Override
+    public Multi<String> createNewChat() {
+        return chats.createNewChat();
     }
 
     @Override
-    public Multi<String> createNewChat(UUID userId) {
-        return chatbotTest.sendPrompt("hello");
-    }
-
-    @Override
-    public Multi<String> createNewMessage(UUID chatId, NewMessage msg) {
-        return chatbotTest.sendPrompt(msg.getContent());
+    public Multi<String> createNewMessage(UUID chatId, String content) {
+        return chats.createNewMessage(chatId, content);
     }
 
     @Override
     public List<Chat> getAllChats() {
-        return List.of(
-            createChat(
-                id1,
-                List.of(
-                    createMessage(
-                        UUID.randomUUID(), 
-                        "Hello", "2026-12-12T15:30:00+01:00"
-                    ),
-                    createMessage(
-                        UUID.randomUUID(), 
-                        "Hello, how can I help you?",
-                        "2026-12-12T15:30:02+01:00"
-                    )
-                ),
-                "Chat number 1"
-            ),
-            createChat(
-                id2,
-                List.of(
-                    createMessage(
-                        UUID.randomUUID(), 
-                        "Give me data!", "2026-12-12T15:35:00+01:00"
-                    ),
-                    createMessage(
-                        UUID.randomUUID(),
-                        "OK", "2026-12-12T15:35:04+01:00"
-                    )
-                ),
-                "Chat number 2"
-            )
-        );
+        return chats.getAllChats().stream().map(ChatsResource::toDto).toList();
     }
 
     @Override
     public Chat getSingleChat(UUID chatId) {
-        return createChat(
-                id2,
-                List.of(
-                    createMessage(
-                        UUID.randomUUID(), 
-                        "Give me data!", "2026-12-12T15:35:00+01:00"
-                    ),
-                    createMessage(
-                        UUID.randomUUID(),
-                        "OK", "2026-12-12T15:35:04+01:00"
-                    )
-                ),
-                "Chat number 2"
-            );
+        return toDto(chats.getSingleChat(chatId));
+    }
+    
+    private static Chat toDto(si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat chat) {
+        return new Chat()
+            .id(chat.id())
+            .title(chat.title())
+            .createdAt(chat.createdAt());
+    }
+    
+    private static si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat toDomain(Chat chat, UUID userId) {
+        return new si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat(
+                chat.getId(),
+                chat.getTitle(),
+                userId,
+                chat.getCreatedAt()
+        );
     }
 }

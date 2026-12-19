@@ -34,12 +34,6 @@ paths:
       operationId: createNewChat
       x-use-multi: true
       summary: Creates a new chat instance
-      requestBody: 
-        required: false
-        content: 
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UserId'
       responses:
         "200": 
             description: Initial message streamed as Server-Sent Events
@@ -84,7 +78,7 @@ paths:
         content: 
           application/json:
             schema:
-              $ref: '#/components/schemas/NewMessage'
+              type: string
       responses: 
         "200": 
           description: Message response streamed as Server-Sent Events
@@ -98,9 +92,6 @@ paths:
                 type: string
 components:
   schemas:
-    UserId:
-      type: string
-      format: uuid
     Chat:
       type: object
       required: [id]
@@ -108,12 +99,11 @@ components:
         id:
           type: string
           format: uuid
-        messages:
-          type: array 
-          items:
-            $ref: '#/components/schemas/Message'
         title:
           type: string
+        createdAt:
+          type: string
+          format: date-time
     Message:
       type: object
       required: [id]
@@ -126,11 +116,6 @@ components:
         timestamp:
           type: string
           format: date-time
-    NewMessage:
-      type: object
-      properties:
-        content:
-          type: string
     ChatList:
       type: array
       items:
