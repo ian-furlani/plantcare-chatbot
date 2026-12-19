@@ -9,84 +9,55 @@ import jakarta.inject.Inject;
 
 import io.smallrye.mutiny.Multi;
 
+import jakarta.enterprise.context.ApplicationScoped;
+
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
+@ApplicationScoped
 public class ChatsResource implements ChatsApi {
     
     @Inject
     ChatsService chats;
+    
+    // for now we use mock user id as we haven't yet implemented 
+    // jwt tokens and can't extract the id from it
+    UUID mockUserId = UUID.randomUUID();
 
-    private final UUID id1 = UUID.randomUUID();
-    private final UUID id2 = UUID.randomUUID();
-
-    private Message createMessage(UUID messageId, UUID chatId,
-                                  String content, String timestamp) {
-        Message message = new Message(messageId, chatId);
-        
-        message.setContent(content);
-        message.setTimestamp(OffsetDateTime.parse(timestamp));
-        return message;
-    }
-
-    private Chat createChat(UUID id, List<Message> messages, String name) {
-        Chat chat = new Chat(id);
-        chat.setMessages(messages);
-        chat.setTitle(name);
-        return chat;
+    @Override
+    public Multi<String> createNewChat() {
+        return chats.createNewChat();
     }
 
     @Override
-    public Multi<String> createNewChat(Message message) {
-        return chats.sendMessage("Give me tips on how to take care of mostera");
-    }
-
-    @Override
-    public Message createNewMessage(UUID chatId, Message message) {
-        return message;
+    public Multi<String> createNewMessage(UUID chatId, String content) {
+        return chats.createNewMessage(chatId, content);
     }
 
     @Override
     public List<Chat> getAllChats() {
-        return List.of(
-            createChat(
-                id1,
-                List.of(
-                    createMessage(
-                        UUID.randomUUID(), id1,
-                        "Hello", "2026-12-12T15:30:00+01:00"
-                    ),
-                    createMessage(
-                        UUID.randomUUID(), id1,
-                        "Hello, how can I help you?",
-                        "2026-12-12T15:30:02+01:00"
-                    )
-                ),
-                "Chat number 1"
-            ),
-            createChat(
-                id2,
-                List.of(
-                    createMessage(
-                        UUID.randomUUID(), id2,
-                        "Give me data!", "2026-12-12T15:35:00+01:00"
-                    ),
-                    createMessage(
-                        UUID.randomUUID(), id2,
-                        "OK", "2026-12-12T15:35:04+01:00"
-                    )
-                ),
-                "Chat number 2"
-            )
-        );
+        return chats.getAllChats().stream().map(ChatsResource::toDto).toList();
     }
 
     @Override
     public Chat getSingleChat(UUID chatId) {
-        return getAllChats().stream()
-            .filter(chat -> chat.getId().equals(chatId))
-            .findFirst()
-            .orElse(null);
+        return toDto(chats.getSingleChat(chatId));
+    }
+    
+    private static Chat toDto(si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat chat) {
+        return new Chat()
+            .id(chat.id())
+            .title(chat.title())
+            .createdAt(chat.createdAt());
+    }
+    
+    private static si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat toDomain(Chat chat, UUID userId) {
+        return new si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat(
+                chat.getId(),
+                chat.getTitle(),
+                userId,
+                chat.getCreatedAt()
+        );
     }
 }

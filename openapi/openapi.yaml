@@ -34,15 +34,13 @@ paths:
       operationId: createNewChat
       x-use-multi: true
       summary: Creates a new chat instance
-      requestBody: 
-        required: false
-        content: 
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Message'
       responses:
         "200": 
-            description: Response streamed as Server-Sent Events
+            description: Initial message streamed as Server-Sent Events
+            headers:
+              Location:
+                schema: 
+                  $ref: '#/components/schemas/Chat'
             content:
               text/event-stream:
                 schema:
@@ -73,25 +71,25 @@ paths:
     post:
       tags: [chats]
       operationId: createNewMessage
+      x-use-multi: true
       summary: Send users message to chat with specified chat-id
       requestBody: 
         required: true
         content: 
           application/json:
             schema:
-              $ref: '#/components/schemas/Message'
+              type: string
       responses: 
-        "201": 
-          description: Response to prompt
+        "200": 
+          description: Message response streamed as Server-Sent Events
           headers:
             Location:
-              schema: {type: string, format: uri}
-          content: 
-            application/json: 
               schema: 
                 $ref: '#/components/schemas/Message'
-        "400": 
-          $ref: 'components/responses/BadRequest.yaml'
+          content:
+            text/event-stream:
+              schema:
+                type: string
 components:
   schemas:
     Chat:
@@ -101,23 +99,18 @@ components:
         id:
           type: string
           format: uuid
-        messages:
-          type: array 
-          items:
-            $ref: '#/components/schemas/Message'
         title:
           type: string
+        createdAt:
+          type: string
+          format: date-time
     Message:
       type: object
-      required: [id, chat_id]
+      required: [id]
       properties:
         id:
           type: string
           format: uuid
-        chat_id:
-          type: string
-          format: uuid
-          description: foreign key specifying Chat.id
         content:
           type: string
         timestamp:
