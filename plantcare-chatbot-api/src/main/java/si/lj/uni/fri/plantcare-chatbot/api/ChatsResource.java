@@ -2,29 +2,39 @@ package si.lj.uni.fri.plantcare_chatbot.api;
 
 import si.lj.uni.fri.plantcare_chatbot.model.Chat;
 import si.lj.uni.fri.plantcare_chatbot.model.Message;
+import si.lj.uni.fri.plantcare_chatbot.model.NewMessage;
 
-import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
+//~ import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
+import si.lj.uni.fri.plantcare_chatbot.services.ai.ChatbotAiService;
 
 import jakarta.inject.Inject;
 
 import io.smallrye.mutiny.Multi;
 
+import jakarta.enterprise.context.ApplicationScoped;
+
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
+@ApplicationScoped
 public class ChatsResource implements ChatsApi {
     
+    //~ @Inject
+    //~ ChatsService chats;
+    
+    // used only for testing purposes. This class will be called
+    // through ChatsService methods
     @Inject
-    ChatsService chats;
+    ChatbotAiService chatbotTest;
 
     private final UUID id1 = UUID.randomUUID();
     private final UUID id2 = UUID.randomUUID();
 
-    private Message createMessage(UUID messageId, UUID chatId,
+    private Message createMessage(UUID messageId,
                                   String content, String timestamp) {
-        Message message = new Message(messageId, chatId);
-        
+        Message message = new Message();
+        message.setId(messageId);
         message.setContent(content);
         message.setTimestamp(OffsetDateTime.parse(timestamp));
         return message;
@@ -38,13 +48,13 @@ public class ChatsResource implements ChatsApi {
     }
 
     @Override
-    public Multi<String> createNewChat(Message message) {
-        return chats.sendMessage("Give me tips on how to take care of mostera");
+    public Multi<String> createNewChat(UUID userId) {
+        return chatbotTest.sendPrompt("hello");
     }
 
     @Override
-    public Message createNewMessage(UUID chatId, Message message) {
-        return message;
+    public Multi<String> createNewMessage(UUID chatId, NewMessage msg) {
+        return chatbotTest.sendPrompt(msg.getContent());
     }
 
     @Override
@@ -54,11 +64,11 @@ public class ChatsResource implements ChatsApi {
                 id1,
                 List.of(
                     createMessage(
-                        UUID.randomUUID(), id1,
+                        UUID.randomUUID(), 
                         "Hello", "2026-12-12T15:30:00+01:00"
                     ),
                     createMessage(
-                        UUID.randomUUID(), id1,
+                        UUID.randomUUID(), 
                         "Hello, how can I help you?",
                         "2026-12-12T15:30:02+01:00"
                     )
@@ -69,11 +79,11 @@ public class ChatsResource implements ChatsApi {
                 id2,
                 List.of(
                     createMessage(
-                        UUID.randomUUID(), id2,
+                        UUID.randomUUID(), 
                         "Give me data!", "2026-12-12T15:35:00+01:00"
                     ),
                     createMessage(
-                        UUID.randomUUID(), id2,
+                        UUID.randomUUID(),
                         "OK", "2026-12-12T15:35:04+01:00"
                     )
                 ),
@@ -84,9 +94,19 @@ public class ChatsResource implements ChatsApi {
 
     @Override
     public Chat getSingleChat(UUID chatId) {
-        return getAllChats().stream()
-            .filter(chat -> chat.getId().equals(chatId))
-            .findFirst()
-            .orElse(null);
+        return createChat(
+                id2,
+                List.of(
+                    createMessage(
+                        UUID.randomUUID(), 
+                        "Give me data!", "2026-12-12T15:35:00+01:00"
+                    ),
+                    createMessage(
+                        UUID.randomUUID(),
+                        "OK", "2026-12-12T15:35:04+01:00"
+                    )
+                ),
+                "Chat number 2"
+            );
     }
 }

@@ -1,21 +1,26 @@
 package si.lj.uni.fri.plantcare_chatbot.services;
 
-import si.lj.uni.fri.plantcare_chatbot.services.ai.ChatbotAiService;
+import si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat;
+import si.lj.uni.fri.plantcare_chatbot.persistence.model.Message;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
+import java.util.List;
+import java.util.UUID;
 
 import io.smallrye.mutiny.Multi;
 
-@ApplicationScoped
-public class ChatsService {
+
+public interface ChatsService {
     
-    @Inject
-    ChatbotAiService chatbot;
+    public List<Chat> getAllChats(UUID user_id);
     
-    public ChatsService() {}
+    public Chat getSingleChat(UUID id);
     
-    public Multi<String> sendMessage(String prompt) {
-        return chatbot.sendPrompt(prompt);
-    }
+    // creates a new chat by ending the first message to the chatbot
+    // and streaming its response 
+    public Multi<String> createNewChat(Chat chat);
+    
+    // creates a new message linked to existing chat, sends the contents
+    // to chatbot and streams the response
+    public Multi<String> createNewMessage(Message msg);
+    
 }
