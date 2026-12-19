@@ -1,4 +1,4 @@
-package si.uni.lj.fri.plantcare_chatbot.persistence;
+package si.lj.uni.fri.plantcare_chatbot.persistence;
 
 public enum MessageRole {
     USER,

@@ -94,8 +94,8 @@
                         <configuration>
                             <inputSpec>${project.basedir}/../openapi/openapi.yaml</inputSpec>
                             <generatorName>jaxrs-spec</generatorName>
-                            <apiPackage>si.uni.lj.fri.plantcare-chatbot.api</apiPackage>
-                            <modelPackage>si.uni.lj.fri.plantcare-chatbot.model</modelPackage>
+                            <apiPackage>si.lj.uni.fri.plantcare-chatbot.api</apiPackage>
+                            <modelPackage>si.lj.uni.fri.plantcare-chatbot.model</modelPackage>
                             <configOptions>
                                 <sourceFolder>src/gen/java</sourceFolder>
                                 <interfaceOnly>true</interfaceOnly>

@@ -1,7 +1,7 @@
-package si.uni.lj.fri.plantcare_chatbot.api;
+package si.lj.uni.fri.plantcare_chatbot.api;
 
-import si.uni.lj.fri.plantcare_chatbot.model.Chat;
-import si.uni.lj.fri.plantcare_chatbot.model.Message;
+import si.lj.uni.fri.plantcare_chatbot.model.Chat;
+import si.lj.uni.fri.plantcare_chatbot.model.Message;
 
 import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
 
