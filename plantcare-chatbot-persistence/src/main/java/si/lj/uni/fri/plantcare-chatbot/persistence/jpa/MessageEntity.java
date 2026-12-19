@@ -1,4 +1,4 @@
-package si.lj.uni.fri.plantcare_chatbot.persistence.entity;
+package si.lj.uni.fri.plantcare_chatbot.persistence.jpa;
 
 import jakarta.persistence.*;
 

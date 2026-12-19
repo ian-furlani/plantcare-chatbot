@@ -19,4 +19,11 @@ import io.smallrye.mutiny.Multi;
 public interface ChatbotAiService {
     
     public Multi<String> sendPrompt(@UserMessage String prompt);
+    
+    @UserMessage("""
+        Based on this prompt: {prompt}, create a title for this 
+        chat instance. It should be shorter than 10 words and 
+        be consice.
+    """)
+    public String createTitle(String prompt);
 }
