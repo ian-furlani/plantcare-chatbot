@@ -23,6 +23,10 @@ public class ChatEntity {
     @Column(nullable = false, name = "created_at")
     private OffsetDateTime createdAt;
     
+    public UUID getId() {
+        return id;
+    }
+    
     static ChatEntity fromDomain(Chat chat) {
         ChatEntity chatEntity = new ChatEntity();
         chatEntity.id = chat.id();
