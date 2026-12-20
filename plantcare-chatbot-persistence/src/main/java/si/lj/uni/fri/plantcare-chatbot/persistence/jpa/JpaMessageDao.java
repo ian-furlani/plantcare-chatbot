@@ -56,6 +56,7 @@ public class JpaMessageDao implements MessageDao {
     }
     
     @Override
+    @Transactional
     public boolean update(Message msg) {
         MessageEntity msgEntity = repo.findById(msg.messageId());
         
