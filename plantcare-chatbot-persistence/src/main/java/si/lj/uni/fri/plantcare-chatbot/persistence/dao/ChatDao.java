@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public interface ChatDao {
     
-    public void create(Chat chat);
+    public Chat create(Chat chat);
     
     public boolean delete(UUID id);
     

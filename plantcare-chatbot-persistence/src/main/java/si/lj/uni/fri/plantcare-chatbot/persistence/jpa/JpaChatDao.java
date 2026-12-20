@@ -20,8 +20,10 @@ public class JpaChatDao implements ChatDao {
     
     @Override
     @Transactional
-    public void create(Chat chat) {
+    public Chat create(Chat chat) {
         repo.persist(ChatEntity.fromDomain(chat));
+        
+        return chat;
     }
     
     @Override
@@ -41,6 +43,7 @@ public class JpaChatDao implements ChatDao {
     }
     
     @Override
+    @Transactional
     public boolean update(Chat chat) {
         ChatEntity chatEntity = repo.findById(chat.id());
         
