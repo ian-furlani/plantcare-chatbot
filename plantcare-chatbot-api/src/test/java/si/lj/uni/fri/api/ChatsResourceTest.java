@@ -40,7 +40,7 @@ public class ChatsResourceTest {
     
     @Test
     void testCreateNewChat() {
-        when(service.createNewChat())
+        when(service.createNewChat(any()))
             .thenReturn(
                 Multi.createFrom().items(
                     "Water ",

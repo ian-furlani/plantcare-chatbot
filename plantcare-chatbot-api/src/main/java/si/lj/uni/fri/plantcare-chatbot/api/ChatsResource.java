@@ -27,7 +27,7 @@ public class ChatsResource implements ChatsApi {
 
     @Override
     public Multi<String> createNewChat() {
-        return chats.createNewChat();
+        return chats.createNewChat(mockUserId);
     }
 
     @Override

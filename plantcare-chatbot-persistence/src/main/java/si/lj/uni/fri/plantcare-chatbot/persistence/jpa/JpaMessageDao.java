@@ -7,6 +7,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import java.util.stream.Collectors;
+
 import java.util.Optional;
 import java.util.UUID;
 import java.util.List;
@@ -39,13 +41,22 @@ public class JpaMessageDao implements MessageDao {
     }
     
     @Override
-    public List<Message> getByChatId(UUID id) {
-        return repo.find("chat.id", id)
+    public List<Message> getByChatId(UUID chatId) {
+        return repo.find("chat.id", chatId)
                 .list()
                 .stream()
                 .map(MessageEntity::toDomain)
                 .toList();
     } 
+    
+    @Override
+    public String getChatHistory(UUID chatId) {
+        return repo.find("chat.id", chatId)
+                .list()
+                .stream()
+                .map(message -> formatMessageContents(message.toDomain()))
+                .collect(Collectors.joining("\n"));
+    }
     
     @Override
     public List<Message> getAll() {
@@ -66,6 +77,28 @@ public class JpaMessageDao implements MessageDao {
         
         msgEntity.map(msg);
         return true;
+    }
+    
+    private String formatMessageContents(Message msg) {
+        String message = new String();
+        
+        switch(msg.role()) {
+            case MessageRole.ASSISTANT:
+                message += "YOU: ";
+                break;
+                
+            case MessageRole.USER:
+                message += "USER: ";
+                break;
+            
+            case MessageRole.SYSTEM:
+                message += "SYSTEM ";
+                break;
+        }
+        
+        message += msg.contents();
+        
+        return message;
     }
 }
 

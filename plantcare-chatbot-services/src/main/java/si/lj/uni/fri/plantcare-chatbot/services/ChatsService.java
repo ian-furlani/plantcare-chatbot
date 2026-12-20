@@ -13,11 +13,11 @@ public interface ChatsService {
     
     public List<Chat> getAllChats();
     
-    public Chat getSingleChat(UUID id);
+    public Chat getSingleChat(UUID chatId);
     
     // creates a new chat by ending the first message to the chatbot
     // and streaming its response 
-    public Multi<String> createNewChat();
+    public Multi<String> createNewChat(UUID userId);
     
     // creates a new message linked to existing chat, sends the contents
     // to chatbot and streams the response
