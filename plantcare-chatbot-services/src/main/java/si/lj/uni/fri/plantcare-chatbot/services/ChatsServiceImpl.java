@@ -45,7 +45,7 @@ public class ChatsServiceImpl implements ChatsService {
     }
     
     @Override
-    public Multi<String> createNewChat(UUID userId) {
+    public Chat createNewChat(UUID userId) {
         UUID chatId = UUID.randomUUID();
         String title = "New chat";
         OffsetDateTime createdAt = OffsetDateTime.now();
@@ -53,12 +53,9 @@ public class ChatsServiceImpl implements ChatsService {
         Chat newChat = new Chat(chatId, title, userId, createdAt);
         chatDao.create(newChat);
         
-        // for now all chats will be general. In the future pass
-        // context based on the current plant page
-        String chatContext = "general chat";
-        
-        return chatbot.sendInitialPrompt(chatContext);
+        return newChat;
     }
+    
     
     @Override
     public Multi<String> createNewMessage(UUID chatId, String content) {

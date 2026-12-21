@@ -17,7 +17,7 @@ public interface ChatsService {
     
     // creates a new chat by ending the first message to the chatbot
     // and streaming its response 
-    public Multi<String> createNewChat(UUID userId);
+    public Chat createNewChat(UUID userId);
     
     // creates a new message linked to existing chat, sends the contents
     // to chatbot and streams the response

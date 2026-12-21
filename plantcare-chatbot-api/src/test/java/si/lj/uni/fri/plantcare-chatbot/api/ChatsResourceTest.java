@@ -15,9 +15,14 @@ import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
 import si.lj.uni.fri.plantcare_chatbot.api.ChatsResource;
 import si.lj.uni.fri.plantcare_chatbot.model.Chat;
 
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriInfo;
+import jakarta.ws.rs.core.UriBuilder;
+
 import java.util.UUID;
 import java.util.List;
 import java.time.OffsetDateTime;
+import java.net.URI;
 
 import io.smallrye.mutiny.Multi;
 
@@ -39,26 +44,15 @@ public class ChatsResourceTest {
     );
     
     @Test
-    void testCreateNewChat() {
+    void testCreateNewChat() {  
         when(service.createNewChat(any()))
-            .thenReturn(
-                Multi.createFrom().items(
-                    "Water ",
-                    "your p",
-                    "lants ",
-                    "regularly."
-                )
-            );
+            .thenReturn(chat);
             
-        List<String> res = resource
-            .createNewChat()
-            .collect().asList()
-            .await().indefinitely();
+        Chat newChat = resource.createNewChat();
         
-        assertEquals(
-            List.of("Water ", "your p", "lants ", "regularly."),
-            res
-        ); 
+        assertEquals(testChatId.toString(), newChat.getId().toString());
+        assertEquals("Question about monsteras", newChat.getTitle());
+        assertEquals(testTime, newChat.getCreatedAt());
     }
     
     @Test
@@ -73,11 +67,12 @@ public class ChatsResourceTest {
                     "much."
                 )
             );
-            
-        List<String> res = resource
-            .createNewMessage(testChatId, prompt)
-            .collect().asList()
-            .await().indefinitely();
+          
+        List<String> res = resource.createNewMessage(testChatId, prompt)
+            .collect()
+            .asList()
+            .await()
+            .indefinitely();
         
         assertEquals(
             List.of("Do no",

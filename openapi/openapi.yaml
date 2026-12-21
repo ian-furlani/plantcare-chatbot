@@ -32,21 +32,21 @@ paths:
     post:
       tags: [chats]
       operationId: createNewChat
-      x-use-multi: true
       summary: Creates a new chat instance
       responses:
-        "200": 
-            description: Initial message streamed as Server-Sent Events
+        "201": 
+            description: New chat instance created
             headers:
               Location:
                 schema: 
-                  $ref: '#/components/schemas/Chat'
-            content:
-              text/event-stream:
-                schema:
                   type: string
-        #~ "400":
-          #~ $ref: 'components/responses/BadRequest.yaml'
+                  format: uri
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Chat'
+        "400":
+          $ref: 'components/responses/BadRequest.yaml'
   /users/chats/{chat-id}:
     parameters:
       - name: chat-id
@@ -82,10 +82,6 @@ paths:
       responses: 
         "200": 
           description: Message response streamed as Server-Sent Events
-          headers:
-            Location:
-              schema: 
-                $ref: '#/components/schemas/Message'
           content:
             text/event-stream:
               schema:

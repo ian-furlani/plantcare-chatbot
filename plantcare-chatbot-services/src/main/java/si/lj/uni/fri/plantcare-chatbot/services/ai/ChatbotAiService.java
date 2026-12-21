@@ -28,12 +28,6 @@ public interface ChatbotAiService {
     );
     
     @UserMessage("""
-        Create initial greeting message for this chat instance.
-        The context of this chat is this: {context}
-    """)
-    public Multi<String> sendInitialPrompt(String context);
-    
-    @UserMessage("""
         Based on thiese messages: {prompt}, create a title for this 
         chat instance. It should be shorter than 10 words and 
         be concise.
