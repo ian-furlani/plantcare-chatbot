@@ -42,6 +42,7 @@ public class JpaMessageDaoTest {
     private final OffsetDateTime testTime = OffsetDateTime.now();
     
     Message testMessage = new Message(testMessageId, testChatId, MessageRole.USER, testTime, "What is wrong with my plant?");
+    
     Chat testChat = new Chat(testChatId, "How take care of monsteras.", testUserId, testTime);
     ChatEntity testChatEntity =  ChatEntity.fromDomain(testChat);
     
@@ -114,5 +115,43 @@ public class JpaMessageDaoTest {
         
         assertTrue(res);
         assertEquals(msgEntity.toDomain(), updatedMsg);
+    }
+    
+    @Test
+    void testGetChatHistory() {
+        Message testUserMessage = new Message(
+            testMessageId, 
+            testChatId, 
+            MessageRole.USER, 
+            testTime, 
+            "Hello"
+        );
+   
+        Message testChatMessage = new Message(
+            testMessageId, 
+            testChatId, 
+            MessageRole.ASSISTANT, 
+            testTime, 
+            "Hello! How are you?"
+        );
+   
+        
+        when(repo.find("chat.id", testChatId))
+            .thenReturn(query);
+       
+        when(query.list())
+            .thenReturn(
+                List.of(
+                    MessageEntity.fromDomain(testUserMessage, testChatEntity), 
+                    MessageEntity.fromDomain(testChatMessage, testChatEntity)
+                )
+            );
+            
+        String history = dao.getChatHistory(testChatId);
+        
+        assertEquals(
+            "USER: Hello\nYOU: Hello! How are you?",
+            history
+        );
     }
 }

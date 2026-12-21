@@ -62,21 +62,27 @@ public class ChatsServiceImpl implements ChatsService {
     @Override
     public Multi<String> createNewMessage(UUID chatId, String content) {
         
+        // create user message instance and save it to db
         UUID msgId = UUID.randomUUID();
         OffsetDateTime timestamp = OffsetDateTime.now();
         Message newMsg = new Message(msgId, chatId, MessageRole.USER, timestamp, content);
         msgDao.create(newMsg);
-                     
+        
+        // prepare some fields for chatbot message              
         UUID chatMsgId = UUID.randomUUID();
-        OffsetDateTime chatTimestamp = OffsetDateTime.now();
         StringBuilder chatbotMsg = new StringBuilder(); 
         
+        // construct string from past messages to pass as context
         String context = msgDao.getChatHistory(chatId);
+        
+        // chatbot response stream. On completion construct the chatbot message and save to db
         Multi<String> response = chatbot.sendPrompt(content, context)
             .onItem()
             .invoke(chatbotMsg::append)
             .onCompletion()
             .invoke(() -> {
+                OffsetDateTime chatTimestamp = OffsetDateTime.now();
+
                 Message chatMsg = new Message(
                     chatMsgId, 
                     chatId, 
