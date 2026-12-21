@@ -2,6 +2,7 @@ package si.lj.uni.fri.plantcare_chatbot.services.ai;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import dev.langchain4j.service.V;
 import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.UserMessage;
 
@@ -18,12 +19,18 @@ import io.smallrye.mutiny.Multi;
  """)
 public interface ChatbotAiService {
     
-    public Multi<String> sendPrompt(@UserMessage String prompt);
+    @UserMessage("""
+        Current message is {prompt}.  
+        Context of this chat instance is: {context}.
+    """)
+    public Multi<String> sendPrompt(
+        @V("prompt") String prompt, @V("context") String context
+    );
     
     @UserMessage("""
-        Based on this prompt: {prompt}, create a title for this 
+        Based on thiese messages: {prompt}, create a title for this 
         chat instance. It should be shorter than 10 words and 
-        be consice.
+        be concise.
     """)
     public String createTitle(String prompt);
 }

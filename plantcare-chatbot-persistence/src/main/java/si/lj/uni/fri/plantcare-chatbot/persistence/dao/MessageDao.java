@@ -17,6 +17,8 @@ public interface MessageDao {
     
     public List<Message> getByChatId(UUID chatId);
     
+    public String getChatHistory(UUID chatId);
+    
     public List<Message> getAll();
     
     public boolean update(Message msg);

@@ -8,6 +8,7 @@ import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
 import jakarta.inject.Inject;
 
 import io.smallrye.mutiny.Multi;
+import io.smallrye.common.annotation.Blocking;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
@@ -26,12 +27,16 @@ public class ChatsResource implements ChatsApi {
     UUID mockUserId = UUID.randomUUID();
 
     @Override
-    public Multi<String> createNewChat() {
-        return chats.createNewChat();
+    public Chat createNewChat() {
+        Chat newChat = toDto(chats.createNewChat(mockUserId));
+       
+        return newChat;
     }
 
     @Override
+    @Blocking
     public Multi<String> createNewMessage(UUID chatId, String content) {
+        
         return chats.createNewMessage(chatId, content);
     }
 

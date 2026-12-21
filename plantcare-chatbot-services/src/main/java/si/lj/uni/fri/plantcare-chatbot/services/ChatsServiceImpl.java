@@ -5,7 +5,13 @@ import si.lj.uni.fri.plantcare_chatbot.services.ai.ChatbotAiService;
 import si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat;
 import si.lj.uni.fri.plantcare_chatbot.persistence.model.Message;
 
+import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.JpaChatDao;
+import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.JpaMessageDao;
+import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.MessageRole;
+
 import jakarta.enterprise.context.ApplicationScoped;
+
+import jakarta.ws.rs.NotFoundException;
 
 import jakarta.inject.Inject;
 
@@ -21,44 +27,72 @@ public class ChatsServiceImpl implements ChatsService {
     @Inject
     ChatbotAiService chatbot;
     
-    private final UUID id1 = UUID.randomUUID();
-    private final UUID id2 = UUID.randomUUID();
-
+    @Inject
+    JpaChatDao chatDao;
+    
+    @Inject
+    JpaMessageDao msgDao;
+    
     @Override
     public List<Chat> getAllChats() {
-        return List.of(
-            new Chat(
-                id1,
-                "Chat number 1",
-                id1,
-                OffsetDateTime.now()
-            ),
-            new Chat(
-                id2,
-                "Chat number 2",
-                id2,
-                OffsetDateTime.now()
-            )
-        );
+        return chatDao.getAll();
     }
     
     @Override
     public Chat getSingleChat(UUID chatId) {
-        return new Chat(
-                chatId,
-                "Chat number 1",
-                UUID.randomUUID(),
-                OffsetDateTime.now()
-            );
+        // for now throw generic error, in the future implement custom errors
+        return chatDao.getById(chatId)
+            .orElseThrow(() -> new NotFoundException("Plant not found")); 
     }
     
     @Override
-    public Multi<String> createNewChat() {
-        return chatbot.sendPrompt("hello");
+    public Chat createNewChat(UUID userId) {
+        
+        UUID chatId = UUID.randomUUID();
+        String title = "New chat";
+        OffsetDateTime createdAt = OffsetDateTime.now();
+        
+        Chat newChat = new Chat(chatId, title, userId, createdAt);
+        chatDao.create(newChat);
+        
+        return newChat;
     }
+    
     
     @Override
     public Multi<String> createNewMessage(UUID chatId, String content) {
-        return chatbot.sendPrompt(content);
+        
+        // create user message instance and save it to db
+        UUID msgId = UUID.randomUUID();
+        OffsetDateTime timestamp = OffsetDateTime.now();
+        Message newMsg = new Message(msgId, chatId, MessageRole.USER, timestamp, content);
+        msgDao.create(newMsg);
+        
+        // prepare some fields for chatbot message              
+        UUID chatMsgId = UUID.randomUUID();
+        StringBuilder chatbotMsg = new StringBuilder(); 
+        
+        // construct string from past messages to pass as context
+        String context = msgDao.getChatHistory(chatId);
+        
+        // chatbot response stream. On completion construct the chatbot message and save to db
+        Multi<String> response = chatbot.sendPrompt(content, context)
+            .onItem()
+            .invoke(chatbotMsg::append)
+            .onCompletion()
+            .invoke(() -> {
+                OffsetDateTime chatTimestamp = OffsetDateTime.now();
+
+                Message chatMsg = new Message(
+                    chatMsgId, 
+                    chatId, 
+                    MessageRole.ASSISTANT, 
+                    chatTimestamp, 
+                    chatbotMsg.toString()
+                );
+                msgDao.create(chatMsg);
+            });
+        
+        return response;
     }
 }
