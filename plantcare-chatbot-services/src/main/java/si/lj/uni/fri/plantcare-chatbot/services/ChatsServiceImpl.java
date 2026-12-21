@@ -7,6 +7,7 @@ import si.lj.uni.fri.plantcare_chatbot.persistence.model.Message;
 
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.JpaChatDao;
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.JpaMessageDao;
+import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.MessageRole;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
@@ -46,6 +47,7 @@ public class ChatsServiceImpl implements ChatsService {
     
     @Override
     public Chat createNewChat(UUID userId) {
+        
         UUID chatId = UUID.randomUUID();
         String title = "New chat";
         OffsetDateTime createdAt = OffsetDateTime.now();
@@ -60,8 +62,31 @@ public class ChatsServiceImpl implements ChatsService {
     @Override
     public Multi<String> createNewMessage(UUID chatId, String content) {
         
-        String context = msgDao.getChatHistory(chatId);
+        UUID msgId = UUID.randomUUID();
+        OffsetDateTime timestamp = OffsetDateTime.now();
+        Message newMsg = new Message(msgId, chatId, MessageRole.USER, timestamp, content);
+        msgDao.create(newMsg);
+                     
+        UUID chatMsgId = UUID.randomUUID();
+        OffsetDateTime chatTimestamp = OffsetDateTime.now();
+        StringBuilder chatbotMsg = new StringBuilder(); 
         
-        return chatbot.sendPrompt(content, context);
+        String context = msgDao.getChatHistory(chatId);
+        Multi<String> response = chatbot.sendPrompt(content, context)
+            .onItem()
+            .invoke(chatbotMsg::append)
+            .onCompletion()
+            .invoke(() -> {
+                Message chatMsg = new Message(
+                    chatMsgId, 
+                    chatId, 
+                    MessageRole.ASSISTANT, 
+                    chatTimestamp, 
+                    chatbotMsg.toString()
+                );
+                msgDao.create(chatMsg);
+            });
+        
+        return response;
     }
 }
