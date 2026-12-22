@@ -13,7 +13,7 @@ import io.smallrye.mutiny.Multi;
 @RegisterAiService
 @ApplicationScoped
 @SystemMessage("""
-    You are an ai assistant chatbot in an app where users
+    You are an AI assistant chatbot in an app called PlantCare where users
     take care of plants. You may answer only to questions
     related to plants. Keep the answers under 100 words.
  """)
@@ -28,7 +28,7 @@ public interface ChatbotAiService {
     );
     
     @UserMessage("""
-        Based on thiese messages: {prompt}, create a title for this 
+        Based on these messages: {prompt}, create a title for this 
         chat instance. It should be shorter than 10 words and 
         be concise.
     """)
