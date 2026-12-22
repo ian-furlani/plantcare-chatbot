@@ -2,6 +2,7 @@ package si.lj.uni.fri.plantcare_chatbot.services;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -22,12 +23,16 @@ import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.MessageRole;
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.MessagePanacheRepository;
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.ChatEntity;
 
+import si.lj.uni.fri.plantcare_chatbot.services.exceptions.ChatNotFoundException;
+import si.lj.uni.fri.plantcare_chatbot.services.exceptions.MessageIsEmptyException;
 import si.lj.uni.fri.plantcare_chatbot.services.ai.ChatbotAiService;
 
 import java.util.UUID;
 import java.util.List;
 import java.util.Optional;
 import java.time.OffsetDateTime;
+
+import jakarta.ws.rs.core.Response;
 
 import io.smallrye.mutiny.Multi;
 
@@ -78,6 +83,17 @@ public class ChatsServiceTest {
     }
     
     @Test
+    void testGetSingleChatChatNotFoundException() {
+        when(chatDao.getById(testChatId))
+            .thenReturn(Optional.empty());
+            
+        assertThrows(
+            ChatNotFoundException.class,
+            () -> service.getSingleChat(testChatId)
+        );
+    };
+    
+    @Test
     void testCreateNewChat() {
         Chat newChat = service.createNewChat(testUserId);
 
@@ -119,5 +135,25 @@ public class ChatsServiceTest {
             .indefinitely();
         
         assertEquals(response, List.of("Hello!", " How a", "re you", "?"));
+    }
+    
+    
+    @Test
+    void testCreateNewMessageEmptyMessageException() {
+        assertThrows(
+            MessageIsEmptyException.class,
+            () -> service.createNewMessage(testChatId, "")
+        );
+    };
+    
+    @Test
+    void testCreateNewMessageChatNotFoundException() {
+        when(msgDao.create(any()))
+            .thenReturn(null);
+            
+        assertThrows(
+            ChatNotFoundException.class,
+            () -> service.createNewMessage(testChatId, "Hello")
+        );
     }
 }
