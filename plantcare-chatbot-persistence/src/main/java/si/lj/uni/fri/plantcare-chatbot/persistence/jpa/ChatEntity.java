@@ -27,7 +27,7 @@ public class ChatEntity {
         return id;
     }
     
-    static ChatEntity fromDomain(Chat chat) {
+    public static ChatEntity fromDomain(Chat chat) {
         ChatEntity chatEntity = new ChatEntity();
         chatEntity.id = chat.id();
         chatEntity.map(chat);
