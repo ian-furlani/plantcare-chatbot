@@ -106,4 +106,16 @@ public class ChatsServiceImpl implements ChatsService {
         
         return response;
     }
+    
+    @Override
+    public void deleteChat(UUID chatId) {
+        if(!chatDao.delete(chatId)) {
+            throw new ChatNotFoundException(chatId);
+        }
+    } 
+    
+    @Override
+    public List<Message> getAllMessages(UUID chatId) {
+        return msgDao.getByChatId(chatId);
+    }
 }

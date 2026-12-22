@@ -2,6 +2,7 @@ package si.lj.uni.fri.plantcare_chatbot.api;
 
 import si.lj.uni.fri.plantcare_chatbot.model.Chat;
 import si.lj.uni.fri.plantcare_chatbot.model.Message;
+import si.lj.uni.fri.plantcare_chatbot.model.NewMessage;
 
 import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
 
@@ -35,9 +36,9 @@ public class ChatsResource implements ChatsApi {
 
     @Override
     @Blocking
-    public Multi<String> createNewMessage(UUID chatId, String content) {
+    public Multi<String> createNewMessage(UUID chatId, NewMessage message) {
         
-        return chats.createNewMessage(chatId, content);
+        return chats.createNewMessage(chatId, message.getContent());
     }
 
     @Override
@@ -50,11 +51,30 @@ public class ChatsResource implements ChatsApi {
         return toDto(chats.getSingleChat(chatId));
     }
     
+    @Override
+    public void deleteChat(UUID chatId) {
+        chats.deleteChat(chatId);
+    }
+    
+    @Override
+    public List<Message> getAllMessages(UUID chatId) {
+        return chats.getAllMessages(chatId).stream().map(ChatsResource::toDto).toList();
+    }
+    
+    
     private static Chat toDto(si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat chat) {
         return new Chat()
             .id(chat.id())
             .title(chat.title())
             .createdAt(chat.createdAt());
+    }
+    
+    private static Message toDto(si.lj.uni.fri.plantcare_chatbot.persistence.model.Message msg) {
+        return new Message()
+            .id(msg.messageId())
+            .role(msg.role().name())
+            .content(msg.contents())
+            .timestamp(msg.timestamp());
     }
     
     private static si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat toDomain(Chat chat, UUID userId) {

@@ -156,4 +156,38 @@ public class ChatsServiceTest {
             () -> service.createNewMessage(testChatId, "Hello")
         );
     }
+    
+    @Test
+    void testDeleteChatChatNotFoundException() {
+       
+        assertThrows(
+            ChatNotFoundException.class,
+            () -> service.deleteChat(testChatId)
+        );
+    }
+    
+    @Test
+    void testGetAllMessages() {
+        Message msg1 = new Message(
+            UUID.randomUUID(), 
+            testChatId,
+            MessageRole.USER,
+            testTime,
+            "Hello"
+        );
+        
+        Message msg2 = new Message(
+            UUID.randomUUID(), 
+            testChatId,
+            MessageRole.ASSISTANT,
+            testTime,
+            "Hello, how are you."
+        );
+        
+        when(msgDao.getByChatId(testChatId))
+            .thenReturn(List.of(msg1, msg2));
+            
+        List<Message> messages = service.getAllMessages(testChatId);
+        assertEquals(List.of(msg1, msg2), messages); 
+    }
 }
