@@ -2,6 +2,7 @@ package si.lj.uni.fri.plantcare_chatbot.api;
 
 import si.lj.uni.fri.plantcare_chatbot.model.Chat;
 import si.lj.uni.fri.plantcare_chatbot.model.Message;
+import si.lj.uni.fri.plantcare_chatbot.model.NewMessage;
 
 import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
 
@@ -35,9 +36,9 @@ public class ChatsResource implements ChatsApi {
 
     @Override
     @Blocking
-    public Multi<String> createNewMessage(UUID chatId, String content) {
+    public Multi<String> createNewMessage(UUID chatId, NewMessage message) {
         
-        return chats.createNewMessage(chatId, content);
+        return chats.createNewMessage(chatId, message.getContent());
     }
 
     @Override

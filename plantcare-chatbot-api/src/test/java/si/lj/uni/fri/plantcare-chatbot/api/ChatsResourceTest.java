@@ -14,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
 import si.lj.uni.fri.plantcare_chatbot.api.ChatsResource;
 import si.lj.uni.fri.plantcare_chatbot.model.Chat;
+import si.lj.uni.fri.plantcare_chatbot.model.NewMessage;
 
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
@@ -58,6 +59,9 @@ public class ChatsResourceTest {
     @Test
     void testCreateNewMessage() {
         String prompt = "I water 10 times a day. Is it too much?";
+        NewMessage msg = new NewMessage();
+        msg.setContent(prompt);
+        
         when(service.createNewMessage(testChatId, prompt))
             .thenReturn(
                 Multi.createFrom().items(
@@ -68,7 +72,7 @@ public class ChatsResourceTest {
                 )
             );
           
-        List<String> res = resource.createNewMessage(testChatId, prompt)
+        List<String> res = resource.createNewMessage(testChatId, msg)
             .collect()
             .asList()
             .await()
