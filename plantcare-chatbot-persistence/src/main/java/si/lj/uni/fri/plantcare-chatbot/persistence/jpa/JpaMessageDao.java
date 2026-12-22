@@ -24,6 +24,10 @@ public class JpaMessageDao implements MessageDao {
     public Message create(Message msg) {
         ChatEntity chat = repo.getReference(msg.chatId());
         
+        if(chat == null) {
+            return null;
+        }
+        
         repo.persist(MessageEntity.fromDomain(msg, chat));
         
         return msg;

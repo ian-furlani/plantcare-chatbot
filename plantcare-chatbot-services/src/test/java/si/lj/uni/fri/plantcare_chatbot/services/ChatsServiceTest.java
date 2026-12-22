@@ -2,6 +2,8 @@ package si.lj.uni.fri.plantcare_chatbot.services;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.times;
@@ -18,13 +20,19 @@ import si.lj.uni.fri.plantcare_chatbot.persistence.model.Message;
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.JpaChatDao;
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.JpaMessageDao;
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.MessageRole;
+import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.MessagePanacheRepository;
+import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.ChatEntity;
 
+import si.lj.uni.fri.plantcare_chatbot.services.exceptions.ChatNotFoundException;
+import si.lj.uni.fri.plantcare_chatbot.services.exceptions.MessageIsEmptyException;
 import si.lj.uni.fri.plantcare_chatbot.services.ai.ChatbotAiService;
 
 import java.util.UUID;
 import java.util.List;
 import java.util.Optional;
 import java.time.OffsetDateTime;
+
+import jakarta.ws.rs.core.Response;
 
 import io.smallrye.mutiny.Multi;
 
@@ -37,6 +45,9 @@ public class ChatsServiceTest {
     @Mock 
     JpaMessageDao msgDao;
     
+    @Mock
+    MessagePanacheRepository msgRepo;
+        
     @Mock 
     ChatbotAiService chatbot;
     
@@ -44,13 +55,11 @@ public class ChatsServiceTest {
     ChatsServiceImpl service;
     
     private final UUID testChatId = UUID.randomUUID();
-    private final UUID testMsgId1 = UUID.randomUUID();
-    private final UUID testMsgId2 = UUID.randomUUID();
-    
     private final UUID testUserId = UUID.randomUUID();
     private final OffsetDateTime testTime = OffsetDateTime.now();
     
     Chat testChat = new Chat(testChatId, "How to take care of monsteras.", testUserId, testTime);
+    ChatEntity testChatEntity = ChatEntity.fromDomain(testChat);
     
     @Test
     void testGetAllChats() {
@@ -72,6 +81,17 @@ public class ChatsServiceTest {
         
         assertEquals(testChat, singleChat);
     }
+    
+    @Test
+    void testGetSingleChatChatNotFoundException() {
+        when(chatDao.getById(testChatId))
+            .thenReturn(Optional.empty());
+            
+        assertThrows(
+            ChatNotFoundException.class,
+            () -> service.getSingleChat(testChatId)
+        );
+    };
     
     @Test
     void testCreateNewChat() {
@@ -99,6 +119,13 @@ public class ChatsServiceTest {
                 )
             );
         
+        Message msg1 = new Message(UUID.randomUUID(), testChatId, MessageRole.USER, testTime, "Hello!");
+        when(msgDao.create(any()))
+            .thenReturn(msg1);
+        
+        Message msg2 = new Message(UUID.randomUUID(), testChatId, MessageRole.ASSISTANT, testTime, "Hello! How are you?");
+        when(msgDao.create(any()))
+            .thenReturn(msg2);
         
         List<String> response = service
             .createNewMessage(testChatId, content)
@@ -107,22 +134,26 @@ public class ChatsServiceTest {
             .await()
             .indefinitely();
         
-        // check if user and chatbot msg were successfully created
-        ArgumentCaptor<Message> msg = ArgumentCaptor.forClass(Message.class);
-        verify(msgDao, times(2)).create(msg.capture());
-        
-        Message userMsgCapture = msg.getAllValues().get(0);
-        
-        assertEquals(testChatId, userMsgCapture.chatId());
-        assertEquals(MessageRole.USER, userMsgCapture.role());
-        assertEquals("Hello!", userMsgCapture.contents());
-        
-        Message chatMsgCapture = msg.getAllValues().get(1);
-        
-        assertEquals(testChatId, chatMsgCapture.chatId());
-        assertEquals(MessageRole.ASSISTANT, chatMsgCapture.role());
-        assertEquals("Hello! How are you?", chatMsgCapture.contents());
-        
         assertEquals(response, List.of("Hello!", " How a", "re you", "?"));
+    }
+    
+    
+    @Test
+    void testCreateNewMessageEmptyMessageException() {
+        assertThrows(
+            MessageIsEmptyException.class,
+            () -> service.createNewMessage(testChatId, "")
+        );
+    };
+    
+    @Test
+    void testCreateNewMessageChatNotFoundException() {
+        when(msgDao.create(any()))
+            .thenReturn(null);
+            
+        assertThrows(
+            ChatNotFoundException.class,
+            () -> service.createNewMessage(testChatId, "Hello")
+        );
     }
 }

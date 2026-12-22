@@ -9,9 +9,10 @@ import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.JpaChatDao;
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.JpaMessageDao;
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.MessageRole;
 
-import jakarta.enterprise.context.ApplicationScoped;
+import si.lj.uni.fri.plantcare_chatbot.services.exceptions.MessageIsEmptyException;
+import si.lj.uni.fri.plantcare_chatbot.services.exceptions.ChatNotFoundException;
 
-import jakarta.ws.rs.NotFoundException;
+import jakarta.enterprise.context.ApplicationScoped;
 
 import jakarta.inject.Inject;
 
@@ -42,7 +43,7 @@ public class ChatsServiceImpl implements ChatsService {
     public Chat getSingleChat(UUID chatId) {
         // for now throw generic error, in the future implement custom errors
         return chatDao.getById(chatId)
-            .orElseThrow(() -> new NotFoundException("Plant not found")); 
+            .orElseThrow(() -> new ChatNotFoundException(chatId)); 
     }
     
     @Override
@@ -62,11 +63,20 @@ public class ChatsServiceImpl implements ChatsService {
     @Override
     public Multi<String> createNewMessage(UUID chatId, String content) {
         
+        if(content.isEmpty()) {
+            throw new MessageIsEmptyException();
+        }
+        
         // create user message instance and save it to db
         UUID msgId = UUID.randomUUID();
         OffsetDateTime timestamp = OffsetDateTime.now();
         Message newMsg = new Message(msgId, chatId, MessageRole.USER, timestamp, content);
-        msgDao.create(newMsg);
+        newMsg = msgDao.create(newMsg);
+        
+        if(newMsg == null) {
+            throw new ChatNotFoundException(chatId);
+        }
+        
         
         // prepare some fields for chatbot message              
         UUID chatMsgId = UUID.randomUUID();
@@ -91,6 +101,7 @@ public class ChatsServiceImpl implements ChatsService {
                     chatbotMsg.toString()
                 );
                 msgDao.create(chatMsg);
+
             });
         
         return response;

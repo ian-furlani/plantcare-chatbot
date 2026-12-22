@@ -15,6 +15,6 @@ public class MessagePanacheRepository implements PanacheRepositoryBase<MessageEn
     EntityManager em;
     
     public ChatEntity getReference(UUID chatId) {
-        return em.getReference(ChatEntity.class, chatId);
+        return em.find(ChatEntity.class, chatId);
     }
 }
