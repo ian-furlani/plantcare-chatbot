@@ -14,7 +14,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
 import si.lj.uni.fri.plantcare_chatbot.api.ChatsResource;
 import si.lj.uni.fri.plantcare_chatbot.model.Chat;
+import si.lj.uni.fri.plantcare_chatbot.model.Message;
 import si.lj.uni.fri.plantcare_chatbot.model.NewMessage;
+import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.MessageRole;
 
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
@@ -109,4 +111,38 @@ public class ChatsResourceTest {
         );
     }
     
+    @Test
+    void testGetAllMessages() {
+        si.lj.uni.fri.plantcare_chatbot.persistence.model.Message msg1 =
+        new si.lj.uni.fri.plantcare_chatbot.persistence.model.Message(
+            UUID.randomUUID(), 
+            testChatId,
+            MessageRole.USER,
+            testTime,
+            "Hello"
+        );
+        
+        si.lj.uni.fri.plantcare_chatbot.persistence.model.Message msg2 = 
+        new si.lj.uni.fri.plantcare_chatbot.persistence.model.Message(
+            UUID.randomUUID(), 
+            testChatId,
+            MessageRole.ASSISTANT,
+            testTime,
+            "Hello, how are you."
+        );
+        when(service.getAllMessages(testChatId))
+            .thenReturn(List.of(msg1, msg2));
+        
+        List<Message> messages = resource.getAllMessages(testChatId);
+        
+        assertEquals(msg1.messageId(), messages.get(0).getId());
+        assertEquals(msg1.role().name(), messages.get(0).getRole());
+        assertEquals(msg1.timestamp(), messages.get(0).getTimestamp());
+        assertEquals(msg1.contents(), messages.get(0).getContent());
+        
+        assertEquals(msg2.messageId(), messages.get(1).getId());
+        assertEquals(msg2.role().name(), messages.get(1).getRole());
+        assertEquals(msg2.timestamp(), messages.get(1).getTimestamp());
+        assertEquals(msg2.contents(), messages.get(1).getContent());
+    }
 }

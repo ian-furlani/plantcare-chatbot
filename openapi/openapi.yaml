@@ -66,8 +66,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Chat'
-        "400":
-            $ref: 'components/responses/BadRequest.yaml' 
+        "404":
+            $ref: 'components/responses/NotFound.yaml' 
     post:
       tags: [chats]
       operationId: createNewMessage
@@ -86,6 +86,38 @@ paths:
             text/event-stream:
               schema:
                 type: string
+    delete:
+      tags: [chats]
+      operationId: deleteChat
+      summary: Deletes chat instance specified by chat-id
+      responses:
+        "204":
+          description: Successfully deleted chat instance
+        "404":
+          $ref: 'components/responses/NotFound.yaml' 
+  /users/messages/{chat-id}:
+    parameters:
+      - name: chat-id
+        in: path
+        required: true
+        schema: 
+          type: string
+          format: uuid
+    get:
+      tags: [chats]
+      operationId: getAllMessages
+      summary: Returns all messages linked to the chat specified by chat-id
+      responses:
+        "200":
+          description: List of messages linked to chat-id
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Message'
+        "400":
+          $ref: 'components/responses/BadRequest.yaml'
 components:
   schemas:
     Chat:
@@ -112,6 +144,8 @@ components:
         id:
           type: string
           format: uuid
+        role:
+          type: string
         content:
           type: string
         timestamp:

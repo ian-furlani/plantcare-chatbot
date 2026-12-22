@@ -23,4 +23,7 @@ public interface ChatsService {
     // to chatbot and streams the response
     public Multi<String> createNewMessage(UUID chatId, String content);
     
+    public void deleteChat(UUID chatId);
+    
+    public List<Message> getAllMessages(UUID chatId);
 }
