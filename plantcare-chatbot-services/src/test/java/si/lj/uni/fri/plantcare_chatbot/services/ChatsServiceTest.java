@@ -15,6 +15,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import dev.langchain4j.invocation.InvocationParameters;
+
 import si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat;
 import si.lj.uni.fri.plantcare_chatbot.persistence.model.Message;
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.JpaChatDao;
@@ -29,6 +31,7 @@ import si.lj.uni.fri.plantcare_chatbot.services.ai.ChatbotAiService;
 
 import java.util.UUID;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.time.OffsetDateTime;
 
@@ -110,7 +113,9 @@ public class ChatsServiceTest {
         when(msgDao.getChatHistory(testChatId))
             .thenReturn(context);
             
-        when(chatbot.sendPrompt(content, context))
+        InvocationParameters params = InvocationParameters.from(Map.of("chatId", testChatId));
+            
+        when(chatbot.sendPrompt(content, context, params))
             .thenReturn(Multi.createFrom().items(
                     "Hello!",
                     " How a",
@@ -119,7 +124,7 @@ public class ChatsServiceTest {
                 )
             );
         
-        Message msg1 = new Message(UUID.randomUUID(), testChatId, MessageRole.USER, testTime, "Hello!");
+        Message msg1 = new Message(UUID.randomUUID(), testChatId, MessageRole.USER, testTime, "Hello");
         when(msgDao.create(any()))
             .thenReturn(msg1);
         
