@@ -88,4 +88,15 @@ public class JpaChatDaoTest {
         assertTrue(res);
         assertEquals(updatedChat, testEntity.toDomain());
     }
+    
+    @Test
+    void testSetTitle() {
+        ChatEntity testEntity = ChatEntity.fromDomain(testChat);
+        when(repo.findById(testChatId))
+            .thenReturn(testEntity);
+        
+        boolean res = dao.setTitle(testChatId, "test");
+        assertTrue(res);
+        assertEquals("test", testEntity.getTitle());
+    }
 }

@@ -31,6 +31,10 @@ public class ChatEntity {
         title = newTitle;
     }
     
+    public String getTitle() {
+        return title;
+    }
+    
     public static ChatEntity fromDomain(Chat chat) {
         ChatEntity chatEntity = new ChatEntity();
         chatEntity.id = chat.id();
