@@ -54,5 +54,18 @@ public class JpaChatDao implements ChatDao {
         chatEntity.map(chat);
         return true;
     }
+    
+    @Override
+    @Transactional
+    public boolean setTitle(UUID chatId, String title) {
+        ChatEntity chatEntity = repo.findById(chatId);
+        
+        if(chatEntity == null) {
+            return false;
+        }
+        
+        chatEntity.setTitle(title);
+        return true;
+    }
 }
 

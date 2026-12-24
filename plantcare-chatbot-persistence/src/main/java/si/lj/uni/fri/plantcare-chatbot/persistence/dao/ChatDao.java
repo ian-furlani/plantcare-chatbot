@@ -18,4 +18,5 @@ public interface ChatDao {
     
     public boolean update(Chat chat);
     
+    public boolean setTitle(UUID chatId, String title);
 }

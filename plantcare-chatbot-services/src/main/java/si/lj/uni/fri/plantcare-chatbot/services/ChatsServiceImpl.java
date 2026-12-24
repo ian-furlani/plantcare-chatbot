@@ -1,6 +1,7 @@
 package si.lj.uni.fri.plantcare_chatbot.services;
 
 import si.lj.uni.fri.plantcare_chatbot.services.ai.ChatbotAiService;
+import dev.langchain4j.invocation.InvocationParameters;
 
 import si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat;
 import si.lj.uni.fri.plantcare_chatbot.persistence.model.Message;
@@ -17,6 +18,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.time.OffsetDateTime;
 
@@ -85,8 +87,14 @@ public class ChatsServiceImpl implements ChatsService {
         // construct string from past messages to pass as context
         String context = msgDao.getChatHistory(chatId);
         
+        InvocationParameters params = InvocationParameters.from(
+            Map.of(
+                "chatId", chatId
+            )
+        );
+        
         // chatbot response stream. On completion construct the chatbot message and save to db
-        Multi<String> response = chatbot.sendPrompt(content, context)
+        Multi<String> response = chatbot.sendPrompt(content, context, params)
             .onItem()
             .invoke(chatbotMsg::append)
             .onCompletion()
