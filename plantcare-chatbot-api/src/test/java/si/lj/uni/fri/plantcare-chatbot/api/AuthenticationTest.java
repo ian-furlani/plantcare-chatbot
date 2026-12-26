@@ -8,6 +8,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 
 import static io.restassured.RestAssured.given;
 import io.restassured.http.ContentType;
@@ -20,6 +21,7 @@ import java.util.UUID;
 import java.time.OffsetDateTime;
 
 @QuarkusTest
+@Tag("authTests")
 public class AuthenticationTest {
     
     private String testChatId = UUID.randomUUID().toString();
