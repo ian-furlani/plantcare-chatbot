@@ -1,5 +1,8 @@
 package si.lj.uni.fri.plantcare_chatbot.api;
 
+import org.eclipse.microprofile.jwt.JsonWebToken;
+import io.quarkus.security.Authenticated;
+
 import si.lj.uni.fri.plantcare_chatbot.model.Chat;
 import si.lj.uni.fri.plantcare_chatbot.model.Message;
 import si.lj.uni.fri.plantcare_chatbot.model.NewMessage;
@@ -18,18 +21,20 @@ import java.util.List;
 import java.util.UUID;
 
 @ApplicationScoped
+@Authenticated
 public class ChatsResource implements ChatsApi {
     
     @Inject
     ChatsService chats;
     
-    // for now we use mock user id as we haven't yet implemented 
-    // jwt tokens and can't extract the id from it
-    UUID mockUserId = UUID.randomUUID();
+    @Inject
+    JsonWebToken jwt;
 
     @Override
     public Chat createNewChat() {
-        Chat newChat = toDto(chats.createNewChat(mockUserId));
+        UUID userId = UUID.fromString(jwt.getClaim("sub"));
+        
+        Chat newChat = toDto(chats.createNewChat(userId));
        
         return newChat;
     }
@@ -37,28 +42,38 @@ public class ChatsResource implements ChatsApi {
     @Override
     @Blocking
     public Multi<String> createNewMessage(UUID chatId, NewMessage message) {
-        
-        return chats.createNewMessage(chatId, message.getContent());
+        UUID userId = UUID.fromString(jwt.getClaim("sub"));
+
+        return chats.createNewMessage(chatId, message.getContent(), userId);
     }
 
     @Override
     public List<Chat> getAllChats() {
-        return chats.getAllChats().stream().map(ChatsResource::toDto).toList();
+        UUID userId = UUID.fromString(jwt.getClaim("sub"));
+        
+        return chats.getAllChats(userId).stream().map(ChatsResource::toDto).toList();
     }
 
     @Override
     public Chat getSingleChat(UUID chatId) {
-        return toDto(chats.getSingleChat(chatId));
+        UUID userId = UUID.fromString(jwt.getClaim("sub"));
+        
+        return toDto(chats.getSingleChat(chatId, userId));
     }
     
     @Override
     public void deleteChat(UUID chatId) {
-        chats.deleteChat(chatId);
+        UUID userId = UUID.fromString(jwt.getClaim("sub"));
+
+        chats.deleteChat(chatId, userId);
     }
     
     @Override
     public List<Message> getAllMessages(UUID chatId) {
-        return chats.getAllMessages(chatId).stream().map(ChatsResource::toDto).toList();
+        UUID userId = UUID.fromString(jwt.getClaim("sub"));
+
+        
+        return chats.getAllMessages(chatId, userId).stream().map(ChatsResource::toDto).toList();
     }
     
     

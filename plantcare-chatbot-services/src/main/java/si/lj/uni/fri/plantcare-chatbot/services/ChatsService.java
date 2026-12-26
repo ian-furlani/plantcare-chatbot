@@ -11,9 +11,9 @@ import io.smallrye.mutiny.Multi;
 
 public interface ChatsService {
     
-    public List<Chat> getAllChats();
+    public List<Chat> getAllChats(UUID userId);
     
-    public Chat getSingleChat(UUID chatId);
+    public Chat getSingleChat(UUID chatId, UUID userId);
     
     // creates a new chat by ending the first message to the chatbot
     // and streaming its response 
@@ -21,9 +21,9 @@ public interface ChatsService {
     
     // creates a new message linked to existing chat, sends the contents
     // to chatbot and streams the response
-    public Multi<String> createNewMessage(UUID chatId, String content);
+    public Multi<String> createNewMessage(UUID chatId, String content, UUID userId);
     
-    public void deleteChat(UUID chatId);
+    public void deleteChat(UUID chatId, UUID userId);
     
-    public List<Message> getAllMessages(UUID chatId);
+    public List<Message> getAllMessages(UUID chatId, UUID userId);
 }

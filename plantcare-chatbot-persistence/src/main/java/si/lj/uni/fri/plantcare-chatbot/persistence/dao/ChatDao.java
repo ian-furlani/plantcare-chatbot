@@ -10,13 +10,13 @@ public interface ChatDao {
     
     public Chat create(Chat chat);
     
-    public boolean delete(UUID id);
+    public boolean delete(UUID id, UUID userId);
     
-    public Optional<Chat> getById(UUID id);
+    public Optional<Chat> getById(UUID id, UUID userId);
     
-    public List<Chat> getAll();
+    public List<Chat> getAll(UUID userId);
     
-    public boolean update(Chat chat);
+    public boolean update(Chat chat, UUID userId);
     
-    public boolean setTitle(UUID chatId, String title);
+    public boolean setTitle(UUID chatId, String title, UUID userId);
 }

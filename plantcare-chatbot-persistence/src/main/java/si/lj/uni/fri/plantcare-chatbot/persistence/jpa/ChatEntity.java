@@ -27,6 +27,10 @@ public class ChatEntity {
         return id;
     }
     
+    public UUID getUserId() {
+        return userId;
+    }
+    
     public void setTitle(String newTitle) {
         title = newTitle;
     }

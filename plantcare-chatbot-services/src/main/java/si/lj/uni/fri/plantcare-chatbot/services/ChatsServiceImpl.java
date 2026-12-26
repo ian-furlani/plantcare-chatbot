@@ -37,14 +37,14 @@ public class ChatsServiceImpl implements ChatsService {
     JpaMessageDao msgDao;
     
     @Override
-    public List<Chat> getAllChats() {
-        return chatDao.getAll();
+    public List<Chat> getAllChats(UUID userId) {
+        return chatDao.getAll(userId);
     }
     
     @Override
-    public Chat getSingleChat(UUID chatId) {
+    public Chat getSingleChat(UUID chatId, UUID userId) {
         // for now throw generic error, in the future implement custom errors
-        return chatDao.getById(chatId)
+        return chatDao.getById(chatId, userId)
             .orElseThrow(() -> new ChatNotFoundException(chatId)); 
     }
     
@@ -63,7 +63,7 @@ public class ChatsServiceImpl implements ChatsService {
     
     
     @Override
-    public Multi<String> createNewMessage(UUID chatId, String content) {
+    public Multi<String> createNewMessage(UUID chatId, String content, UUID userId) {
         
         if(content.isEmpty()) {
             throw new MessageIsEmptyException();
@@ -73,7 +73,7 @@ public class ChatsServiceImpl implements ChatsService {
         UUID msgId = UUID.randomUUID();
         OffsetDateTime timestamp = OffsetDateTime.now();
         Message newMsg = new Message(msgId, chatId, MessageRole.USER, timestamp, content);
-        newMsg = msgDao.create(newMsg);
+        newMsg = msgDao.create(newMsg, userId);
         
         if(newMsg == null) {
             throw new ChatNotFoundException(chatId);
@@ -85,11 +85,12 @@ public class ChatsServiceImpl implements ChatsService {
         StringBuilder chatbotMsg = new StringBuilder(); 
         
         // construct string from past messages to pass as context
-        String context = msgDao.getChatHistory(chatId);
+        String context = msgDao.getChatHistory(chatId, userId);
         
         InvocationParameters params = InvocationParameters.from(
             Map.of(
-                "chatId", chatId
+                "chatId", chatId,
+                "userId", userId
             )
         );
         
@@ -108,7 +109,7 @@ public class ChatsServiceImpl implements ChatsService {
                     chatTimestamp, 
                     chatbotMsg.toString()
                 );
-                msgDao.create(chatMsg);
+                msgDao.create(chatMsg, userId);
 
             });
         
@@ -116,14 +117,14 @@ public class ChatsServiceImpl implements ChatsService {
     }
     
     @Override
-    public void deleteChat(UUID chatId) {
-        if(!chatDao.delete(chatId)) {
+    public void deleteChat(UUID chatId, UUID userId) {
+        if(!chatDao.delete(chatId, userId)) {
             throw new ChatNotFoundException(chatId);
         }
     } 
     
     @Override
-    public List<Message> getAllMessages(UUID chatId) {
-        return msgDao.getByChatId(chatId);
+    public List<Message> getAllMessages(UUID chatId, UUID userId) {
+        return msgDao.getByChatId(chatId, userId);
     }
 }
