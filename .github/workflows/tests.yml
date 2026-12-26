@@ -21,7 +21,7 @@ jobs:
           cache: maven
 
       - name: Run tests
-        run: mvn -B verify -DexcludedGroups=authTest
+        run: mvn -B verify
 
       - name: Test results
         if: always()
