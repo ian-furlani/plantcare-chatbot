@@ -24,7 +24,9 @@ public class ChatbotAiTools {
     @Tool
     public boolean setChatInstanceTitle(String title,  InvocationParameters params) {
         UUID chatId = params.get("chatId");
-        return chatDao.setTitle(chatId, title);
+        UUID userId = params.get("userId");
+        
+        return chatDao.setTitle(chatId, title, userId);
     }
     
     @Tool 

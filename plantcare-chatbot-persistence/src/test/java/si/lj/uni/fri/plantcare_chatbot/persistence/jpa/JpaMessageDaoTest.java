@@ -51,7 +51,7 @@ public class JpaMessageDaoTest {
         when(repo.getReference(testChatId))
             .thenReturn(testChatEntity);
         
-        Message newMsg = dao.create(testMessage);
+        Message newMsg = dao.create(testMessage, testUserId);
         
         ArgumentCaptor<MessageEntity> entity = ArgumentCaptor.forClass(MessageEntity.class);
         verify(repo).persist(entity.capture());
@@ -79,24 +79,10 @@ public class JpaMessageDaoTest {
     
     @Test
     void testGetByChatId() {
-        when(repo.find("chat.id", testChatId))
-            .thenReturn(query);
-        
-        when(query.list())
+        when(repo.getMsgByChatId(testChatId, testUserId))
             .thenReturn(List.of(MessageEntity.fromDomain(testMessage, testChatEntity)));
         
-        List<Message> msgList = dao.getByChatId(testChatId);
-        
-        assertEquals(List.of(testMessage), msgList);
-        assertEquals(1, msgList.size());
-    }
-    
-    @Test
-    void testGetAll() {
-        when(repo.listAll())
-            .thenReturn(List.of(MessageEntity.fromDomain(testMessage, testChatEntity)));
-            
-        List<Message> msgList = dao.getAll();
+        List<Message> msgList = dao.getByChatId(testChatId, testUserId);
         
         assertEquals(List.of(testMessage), msgList);
         assertEquals(1, msgList.size());
@@ -136,10 +122,7 @@ public class JpaMessageDaoTest {
         );
    
         
-        when(repo.find("chat.id", testChatId))
-            .thenReturn(query);
-       
-        when(query.list())
+        when(repo.getMsgByChatId(testChatId, testUserId))
             .thenReturn(
                 List.of(
                     MessageEntity.fromDomain(testUserMessage, testChatEntity), 
@@ -147,7 +130,7 @@ public class JpaMessageDaoTest {
                 )
             );
             
-        String history = dao.getChatHistory(testChatId);
+        String history = dao.getChatHistory(testChatId, testUserId);
         
         assertEquals(
             "USER: Hello\nYOU: Hello! How are you?",

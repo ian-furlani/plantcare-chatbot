@@ -21,10 +21,12 @@ public class JpaMessageDao implements MessageDao {
     
     @Override
     @Transactional
-    public Message create(Message msg) {
+    public Message create(Message msg, UUID userId) {
         ChatEntity chat = repo.getReference(msg.chatId());
         
         if(chat == null) {
+            return null;
+        } else if (!chat.getUserId().equals(userId)) {
             return null;
         }
         
@@ -45,29 +47,19 @@ public class JpaMessageDao implements MessageDao {
     }
     
     @Override
-    public List<Message> getByChatId(UUID chatId) {
-        return repo.find("chat.id", chatId)
-                .list()
+    public List<Message> getByChatId(UUID chatId, UUID userId) {
+        return repo.getMsgByChatId(chatId, userId)
                 .stream()
                 .map(MessageEntity::toDomain)
                 .toList();
     } 
     
     @Override
-    public String getChatHistory(UUID chatId) {
-        return repo.find("chat.id", chatId)
-                .list()
+    public String getChatHistory(UUID chatId, UUID userId) {
+        return repo.getMsgByChatId(chatId, userId)
                 .stream()
                 .map(message -> formatMessageContents(message.toDomain()))
                 .collect(Collectors.joining("\n"));
-    }
-    
-    @Override
-    public List<Message> getAll() {
-        return repo.listAll()
-                .stream()
-                .map(MessageEntity::toDomain)
-                .toList();
     }
     
     @Override

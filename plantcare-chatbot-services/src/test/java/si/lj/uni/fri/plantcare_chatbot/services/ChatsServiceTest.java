@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.times;
@@ -66,10 +67,10 @@ public class ChatsServiceTest {
     
     @Test
     void testGetAllChats() {
-        when(chatDao.getAll())
+        when(chatDao.getAll(testUserId))
             .thenReturn(List.of(testChat));
             
-        List<Chat> allChats = service.getAllChats();
+        List<Chat> allChats = service.getAllChats(testUserId);
         
         assertEquals(List.of(testChat), allChats);
         assertEquals(1, allChats.size());
@@ -77,22 +78,22 @@ public class ChatsServiceTest {
     
     @Test
     void testGetSingleChat() {
-        when(chatDao.getById(testChatId))
+        when(chatDao.getById(testChatId, testUserId))
             .thenReturn(Optional.of(testChat));
         
-        Chat singleChat = service.getSingleChat(testChatId);
+        Chat singleChat = service.getSingleChat(testChatId, testUserId);
         
         assertEquals(testChat, singleChat);
     }
     
     @Test
     void testGetSingleChatChatNotFoundException() {
-        when(chatDao.getById(testChatId))
+        when(chatDao.getById(testChatId, testUserId))
             .thenReturn(Optional.empty());
             
         assertThrows(
             ChatNotFoundException.class,
-            () -> service.getSingleChat(testChatId)
+            () -> service.getSingleChat(testChatId, testUserId)
         );
     };
     
@@ -110,10 +111,10 @@ public class ChatsServiceTest {
         String content = "Hello!";
         
         String context = "USER: Starting chat\nYOU: Ok\n"; 
-        when(msgDao.getChatHistory(testChatId))
+        when(msgDao.getChatHistory(testChatId, testUserId))
             .thenReturn(context);
             
-        InvocationParameters params = InvocationParameters.from(Map.of("chatId", testChatId));
+        InvocationParameters params = InvocationParameters.from(Map.of("chatId", testChatId, "userId", testUserId));
             
         when(chatbot.sendPrompt(content, context, params))
             .thenReturn(Multi.createFrom().items(
@@ -125,15 +126,12 @@ public class ChatsServiceTest {
             );
         
         Message msg1 = new Message(UUID.randomUUID(), testChatId, MessageRole.USER, testTime, "Hello");
-        when(msgDao.create(any()))
+        when(msgDao.create(any(Message.class), eq(testUserId)))
             .thenReturn(msg1);
         
-        Message msg2 = new Message(UUID.randomUUID(), testChatId, MessageRole.ASSISTANT, testTime, "Hello! How are you?");
-        when(msgDao.create(any()))
-            .thenReturn(msg2);
         
         List<String> response = service
-            .createNewMessage(testChatId, content)
+            .createNewMessage(testChatId, content, testUserId)
             .collect()
             .asList()
             .await()
@@ -147,18 +145,18 @@ public class ChatsServiceTest {
     void testCreateNewMessageEmptyMessageException() {
         assertThrows(
             MessageIsEmptyException.class,
-            () -> service.createNewMessage(testChatId, "")
+            () -> service.createNewMessage(testChatId, "", testUserId)
         );
     };
     
     @Test
     void testCreateNewMessageChatNotFoundException() {
-        when(msgDao.create(any()))
+        when(msgDao.create(any(Message.class), eq(testUserId)))
             .thenReturn(null);
             
         assertThrows(
             ChatNotFoundException.class,
-            () -> service.createNewMessage(testChatId, "Hello")
+            () -> service.createNewMessage(testChatId, "Hello", testUserId)
         );
     }
     
@@ -167,7 +165,7 @@ public class ChatsServiceTest {
        
         assertThrows(
             ChatNotFoundException.class,
-            () -> service.deleteChat(testChatId)
+            () -> service.deleteChat(testChatId, testUserId)
         );
     }
     
@@ -189,10 +187,10 @@ public class ChatsServiceTest {
             "Hello, how are you."
         );
         
-        when(msgDao.getByChatId(testChatId))
+        when(msgDao.getByChatId(testChatId, testUserId))
             .thenReturn(List.of(msg1, msg2));
             
-        List<Message> messages = service.getAllMessages(testChatId);
+        List<Message> messages = service.getAllMessages(testChatId, testUserId);
         assertEquals(List.of(msg1, msg2), messages); 
     }
 }

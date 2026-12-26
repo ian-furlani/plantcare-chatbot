@@ -37,14 +37,15 @@ public class ChatsAiToolsTest {
     ChatbotAiTools tools;
     
     private final UUID testChatId = UUID.randomUUID();
+    private final UUID testUserId = UUID.randomUUID();
     private final InvocationParameters params = InvocationParameters.from(
-        Map.of("chatId", testChatId)   
+        Map.of("chatId", testChatId, "userId", testUserId)   
     );
      
     @Test
     void setChatInstanceTitle() {
         
-        when(chatDao.setTitle(testChatId, "test"))
+        when(chatDao.setTitle(testChatId, "test", testUserId))
             .thenReturn(true);
         
         boolean res = tools.setChatInstanceTitle("test", params);

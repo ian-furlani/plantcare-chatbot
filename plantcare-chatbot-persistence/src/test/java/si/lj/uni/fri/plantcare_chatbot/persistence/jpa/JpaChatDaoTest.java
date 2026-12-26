@@ -1,5 +1,7 @@
 package si.lj.uni.fri.plantcare_chatbot.persistence.jpa;
 
+import io.quarkus.hibernate.orm.panache.PanacheQuery;
+
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
@@ -24,6 +26,9 @@ public class JpaChatDaoTest {
     
     @Mock 
     ChatPanacheRepository repo;
+       
+    @Mock
+    PanacheQuery<ChatEntity> query;
     
     @InjectMocks
     JpaChatDao dao;
@@ -47,30 +52,33 @@ public class JpaChatDaoTest {
     
     @Test
     void testDelete() {
-        when(repo.deleteById(testChatId))
+        when(repo.deleteChat(testChatId, testUserId))
             .thenReturn(true);
     
-        boolean res = dao.delete(testChatId);
+        boolean res = dao.delete(testChatId, testUserId);
         
         assertTrue(res);
     }
     
     @Test
     void testGetById() {
-        when(repo.findByIdOptional(testChatId))
+        when(repo.findChatById(testChatId, testUserId))
             .thenReturn(Optional.of(ChatEntity.fromDomain(testChat)));
             
-        Optional<Chat> chat = dao.getById(testChatId);
+        Optional<Chat> chat = dao.getById(testChatId, testUserId);
         
         assertEquals(Optional.of(testChat), chat);
     }
     
     @Test
     void testGetAll() {
-        when(repo.listAll())
+        when(repo.find("userId", testUserId))
+            .thenReturn(query);
+        
+        when(query.list())
             .thenReturn(List.of(ChatEntity.fromDomain(testChat)));
             
-        List<Chat> chats = dao.getAll();
+        List<Chat> chats = dao.getAll(testUserId);
         
         assertEquals(1, chats.size());
         assertEquals(List.of(testChat), chats);
@@ -84,7 +92,7 @@ public class JpaChatDaoTest {
         
         Chat updatedChat = new Chat(testChatId, "How take care of poppys.", testUserId, testTime);
         
-        boolean res = dao.update(updatedChat);
+        boolean res = dao.update(updatedChat, testUserId);
         assertTrue(res);
         assertEquals(updatedChat, testEntity.toDomain());
     }
@@ -95,7 +103,7 @@ public class JpaChatDaoTest {
         when(repo.findById(testChatId))
             .thenReturn(testEntity);
         
-        boolean res = dao.setTitle(testChatId, "test");
+        boolean res = dao.setTitle(testChatId, "test", testUserId);
         assertTrue(res);
         assertEquals("test", testEntity.getTitle());
     }

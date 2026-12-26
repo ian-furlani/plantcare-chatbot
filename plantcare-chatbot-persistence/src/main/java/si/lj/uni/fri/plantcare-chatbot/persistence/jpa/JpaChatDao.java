@@ -28,26 +28,33 @@ public class JpaChatDao implements ChatDao {
     
     @Override
     @Transactional
-    public boolean delete(UUID id) {
-        return repo.deleteById(id);
+    public boolean delete(UUID id, UUID userId) {
+        return repo.deleteChat(id, userId);
     }
     
     @Override
-    public Optional<Chat> getById(UUID id) {
-        return repo.findByIdOptional(id).map(ChatEntity::toDomain);
+    public Optional<Chat> getById(UUID id, UUID userId) {
+        return repo.findChatById(id, userId).map(ChatEntity::toDomain);
     }
     
     @Override
-    public List<Chat> getAll() {
-        return repo.listAll().stream().map(ChatEntity::toDomain).toList();
+    public List<Chat> getAll(UUID userId) {
+        return repo
+            .find("userId", userId)
+            .list()
+            .stream()
+            .map(ChatEntity::toDomain)
+            .toList();
     }
     
     @Override
     @Transactional
-    public boolean update(Chat chat) {
+    public boolean update(Chat chat, UUID userId) {
         ChatEntity chatEntity = repo.findById(chat.id());
         
         if(chatEntity == null) {
+            return false;
+        } else if(!chatEntity.getUserId().equals(userId)) {
             return false;
         }
         
@@ -57,10 +64,12 @@ public class JpaChatDao implements ChatDao {
     
     @Override
     @Transactional
-    public boolean setTitle(UUID chatId, String title) {
+    public boolean setTitle(UUID chatId, String title, UUID userId) {
         ChatEntity chatEntity = repo.findById(chatId);
         
         if(chatEntity == null) {
+            return false;
+        } else if(!chatEntity.getUserId().equals(userId)) {
             return false;
         }
         

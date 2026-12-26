@@ -22,6 +22,8 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import jakarta.ws.rs.core.UriBuilder;
 
+import org.eclipse.microprofile.jwt.JsonWebToken;
+
 import java.util.UUID;
 import java.util.List;
 import java.time.OffsetDateTime;
@@ -34,6 +36,9 @@ public class ChatsResourceTest {
     
     @Mock
     ChatsService service;
+    
+    @Mock
+    JsonWebToken jwt;
     
     @InjectMocks 
     ChatsResource resource;
@@ -48,6 +53,9 @@ public class ChatsResourceTest {
     
     @Test
     void testCreateNewChat() {  
+        when(jwt.getClaim("sub"))
+            .thenReturn(testUserId.toString());
+        
         when(service.createNewChat(any()))
             .thenReturn(chat);
             
@@ -60,11 +68,14 @@ public class ChatsResourceTest {
     
     @Test
     void testCreateNewMessage() {
+        when(jwt.getClaim("sub"))
+            .thenReturn(testUserId.toString());
+        
         String prompt = "I water 10 times a day. Is it too much?";
         NewMessage msg = new NewMessage();
         msg.setContent(prompt);
         
-        when(service.createNewMessage(testChatId, prompt))
+        when(service.createNewMessage(testChatId, prompt, testUserId))
             .thenReturn(
                 Multi.createFrom().items(
                     "Do no",
@@ -91,7 +102,10 @@ public class ChatsResourceTest {
     
     @Test
     void testGetSingleChat() {
-        when(service.getSingleChat(testChatId))
+        when(jwt.getClaim("sub"))
+            .thenReturn(testUserId.toString());
+        
+        when(service.getSingleChat(testChatId, testUserId))
             .thenReturn(chat);
         
         Chat res = resource.getSingleChat(testChatId);
@@ -103,7 +117,10 @@ public class ChatsResourceTest {
     
     @Test
     void testGetAllChats() {
-        when(service.getAllChats())
+        when(jwt.getClaim("sub"))
+            .thenReturn(testUserId.toString());
+        
+        when(service.getAllChats(testUserId))
             .thenReturn(List.of(chat));
             
         assertEquals(
@@ -113,6 +130,9 @@ public class ChatsResourceTest {
     
     @Test
     void testGetAllMessages() {
+        when(jwt.getClaim("sub"))
+            .thenReturn(testUserId.toString());
+            
         si.lj.uni.fri.plantcare_chatbot.persistence.model.Message msg1 =
         new si.lj.uni.fri.plantcare_chatbot.persistence.model.Message(
             UUID.randomUUID(), 
@@ -130,7 +150,7 @@ public class ChatsResourceTest {
             testTime,
             "Hello, how are you."
         );
-        when(service.getAllMessages(testChatId))
+        when(service.getAllMessages(testChatId, testUserId))
             .thenReturn(List.of(msg1, msg2));
         
         List<Message> messages = resource.getAllMessages(testChatId);
