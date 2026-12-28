@@ -29,6 +29,8 @@ paths:
                 $ref: '#/components/schemas/ChatList'
         "400":
            $ref: 'components/responses/BadRequest.yaml'
+        "401":
+           $ref: 'components/responses/Unauthorized.yaml'
     post:
       tags: [chats]
       operationId: createNewChat
@@ -47,6 +49,8 @@ paths:
                   $ref: '#/components/schemas/Chat'
         "400":
           $ref: 'components/responses/BadRequest.yaml'
+        "401":
+          $ref: 'components/responses/Unauthorized.yaml'
   /users/chats/{chat-id}:
     parameters:
       - name: chat-id
@@ -68,6 +72,8 @@ paths:
                 $ref: '#/components/schemas/Chat'
         "404":
             $ref: 'components/responses/NotFound.yaml' 
+        "401":
+          $ref: 'components/responses/Unauthorized.yaml'
     post:
       tags: [chats]
       operationId: createNewMessage
@@ -95,6 +101,8 @@ paths:
           description: Successfully deleted chat instance
         "404":
           $ref: 'components/responses/NotFound.yaml' 
+        "401":
+          $ref: 'components/responses/Unauthorized.yaml'
   /users/messages/{chat-id}:
     parameters:
       - name: chat-id
@@ -118,6 +126,8 @@ paths:
                   $ref: '#/components/schemas/Message'
         "400":
           $ref: 'components/responses/BadRequest.yaml'
+        "401":
+          $ref: 'components/responses/Unauthorized.yaml'
 components:
   schemas:
     Chat:
