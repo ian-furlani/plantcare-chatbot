@@ -86,6 +86,8 @@ public class ChatsServiceImpl implements ChatsService {
         UUID chatMsgId = UUID.randomUUID();
         StringBuilder chatbotMsg = new StringBuilder(); 
                 
+                
+        String page = "general";
         Map<String, Object> paramMap = new HashMap<>();
         paramMap.put("chatId", chatId);
         paramMap.put("userId", userId);
@@ -93,11 +95,12 @@ public class ChatsServiceImpl implements ChatsService {
         if(context != null) {
             paramMap.put("speciesId", context.speciesId());
             paramMap.put("ownershipId", context.ownershipId());
+            page = "individual plant";
         }
         InvocationParameters params = InvocationParameters.from(paramMap);
         
         // chatbot response stream. On completion construct the chatbot message and save to db
-        Multi<String> response = chatbot.sendPrompt(content, chatId, params)
+        Multi<String> response = chatbot.sendPrompt(content, page, chatId, params)
             .onItem()
             .invoke(chatbotMsg::append)
             .onCompletion()
