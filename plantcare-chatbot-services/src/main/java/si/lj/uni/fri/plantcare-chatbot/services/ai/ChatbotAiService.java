@@ -172,9 +172,15 @@ public interface ChatbotAiService {
     );
     
     @UserMessage("""
-        Based on these messages: {prompt}, create a title for this 
+        # CURRENT TASK
+        Based on these messages: {prompt}, create a summary title for this 
         chat instance. It should be shorter than 10 words and 
         be concise.
+        
+        # RULES
+        1. DO NOT return anything other then the plain string title
+        2. Create the title only and only based on messages
+        3. DO NOT use any of the tools
     """)
-    public String createTitle(String prompt);
+    public String createTitle(@V("prompt") String prompt);
 }
