@@ -51,6 +51,10 @@ public class ChatsResourceTest {
         testChatId, "Question about monsteras", testUserId, testTime
     );
     
+    private final si.lj.uni.fri.plantcare_chatbot.persistence.model.Context testContext = new si.lj.uni.fri.plantcare_chatbot.persistence.model.Context(
+        UUID.randomUUID(),  UUID.randomUUID()
+    );
+    
     @Test
     void testCreateNewChat() {  
         when(jwt.getClaim("sub"))
@@ -75,7 +79,7 @@ public class ChatsResourceTest {
         NewMessage msg = new NewMessage();
         msg.setContent(prompt);
         
-        when(service.createNewMessage(testChatId, prompt, testUserId))
+        when(service.createNewMessage(testChatId, prompt, testUserId, null))
             .thenReturn(
                 Multi.createFrom().items(
                     "Do no",

@@ -2,6 +2,7 @@ package si.lj.uni.fri.plantcare_chatbot.services;
 
 import si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat;
 import si.lj.uni.fri.plantcare_chatbot.persistence.model.Message;
+import si.lj.uni.fri.plantcare_chatbot.persistence.model.Context;
 
 import java.util.List;
 import java.util.UUID;
@@ -21,7 +22,7 @@ public interface ChatsService {
     
     // creates a new message linked to existing chat, sends the contents
     // to chatbot and streams the response
-    public Multi<String> createNewMessage(UUID chatId, String content, UUID userId);
+    public Multi<String> createNewMessage(UUID chatId, String content, UUID userId, Context context);
     
     public void deleteChat(UUID chatId, UUID userId);
     
