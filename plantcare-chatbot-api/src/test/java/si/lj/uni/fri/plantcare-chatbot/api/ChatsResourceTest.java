@@ -169,4 +169,19 @@ public class ChatsResourceTest {
         assertEquals(msg2.timestamp(), messages.get(1).getTimestamp());
         assertEquals(msg2.contents(), messages.get(1).getContent());
     }
+
+    @Test
+    void testGetSummarizedTitle() {
+        when(jwt.getClaim("sub"))
+            .thenReturn(testUserId.toString());
+        
+        
+        when(service.getSummarizedTitle(testChatId, testUserId))
+            .thenReturn("Test chat");
+
+        String title = resource.getSummarizedTitle(testChatId);
+        assertEquals("Test chat", title);
+    }
+
 }
+        

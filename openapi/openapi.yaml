@@ -103,6 +103,23 @@ paths:
           $ref: 'components/responses/NotFound.yaml' 
         "401":
           $ref: 'components/responses/Unauthorized.yaml'
+    patch:
+      tags: [chats]
+      operationId: setNewTitle
+      summary: Sets the title of a chat instance specified by chat-id
+      requestBody: 
+        required: true
+        content: 
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewTitle'
+      responses:
+        "200":
+          description: Successfully set the new title
+        "404":
+          $ref: 'components/responses/NotFound.yaml' 
+        "401":
+          $ref: 'components/responses/Unauthorized.yaml'
   /users/messages/{chat-id}:
     parameters:
       - name: chat-id
@@ -126,8 +143,31 @@ paths:
                   $ref: '#/components/schemas/Message'
         "400":
           $ref: 'components/responses/BadRequest.yaml'
+        "404":
+          $ref: 'components/responses/NotFound.yaml' 
         "401":
           $ref: 'components/responses/Unauthorized.yaml'
+  /users/messages/{chat-id}/summarized-title:
+    parameters:
+      - name: chat-id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [chats]
+      operationId: getSummarizedTitle
+      summary: Returns the ai summary title of the chat specified by chat-id
+      responses:
+        "200":
+          description: Title that summarizes the chat instance
+          content:
+            application/json:
+              schema: 
+                type: string
+        "404":
+          $ref: 'components/responses/NotFound.yaml'   
 components:
   schemas:
     Chat:
@@ -178,4 +218,10 @@ components:
         ownershipId:
           type: string
           format: UUID
-    
+    NewTitle:
+      type: object
+      required: [title]
+      properties:
+        title: 
+          type: string
+         

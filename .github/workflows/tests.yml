@@ -2,7 +2,12 @@ name: Tests
 
 on:
   push:
-  
+
+env:
+    OLLAMA_MODEL: qwen3:1.7b
+    OLLAMA_REASONING_TOGGLE: true
+    PLANTCARE_URL: http://localhost:8080
+
 permissions:
     contents: read
     checks: write

@@ -113,10 +113,6 @@ public class ChatsServiceTest {
     void testCreateNewMessage() {
         String content = "Hello!";
         
-        //~ String context = "USER: Starting chat\nYOU: Ok\n"; 
-        //~ when(msgDao.getChatHistory(testChatId, testUserId))
-            //~ .thenReturn(context);
-            
         InvocationParameters params = InvocationParameters.from(Map.of("chatId", testChatId, "userId", testUserId));
          
         when(chatbot.sendPrompt(content, "general", testChatId, params))
@@ -195,5 +191,45 @@ public class ChatsServiceTest {
             
         List<Message> messages = service.getAllMessages(testChatId, testUserId);
         assertEquals(List.of(msg1, msg2), messages); 
+    }
+    
+    @Test
+    void testGetSummarizedTitle() {
+        String testHistory = "USER:Hello\nASSISTANT:Hello! How are you?";
+        when(msgDao.getChatHistory(testChatId, testUserId))
+            .thenReturn("USER:Hello\nASSISTANT:Hello! How are you?");
+
+        String testTitle = "Greeting chat";
+        when(chatbot.createTitle(testHistory))
+            .thenReturn("Greeting chat");
+
+        String title = service.getSummarizedTitle(testChatId, testUserId);
+
+        assertEquals(testTitle, title);
+        
+    }
+    
+    @Test
+    void testGetSummarizedTitleChatNotFoundException() {
+        String testHistory = "USER:Hello\nASSISTANT:Hello! How are you?";
+        when(msgDao.getChatHistory(testChatId, testUserId))
+            .thenReturn(null);
+
+        assertThrows(
+            ChatNotFoundException.class,
+            () -> service.getSummarizedTitle(testChatId, testUserId)
+        );
+    }
+
+    @Test
+    void testSetNewTitle() {
+        when(chatDao.setTitle(testChatId, "New Title", testUserId))
+            .thenReturn(true);
+
+        service.setNewTitle(testChatId, "New Title", testUserId);
+
+        ArgumentCaptor<String> chatTitle = ArgumentCaptor.forClass(String.class);
+        verify(chatDao).setTitle(eq(testChatId), chatTitle.capture(), eq(testUserId));
+        assertEquals("New Title", chatTitle.getValue());
     }
 }

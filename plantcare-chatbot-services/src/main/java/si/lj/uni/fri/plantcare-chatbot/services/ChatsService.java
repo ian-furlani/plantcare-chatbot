@@ -27,4 +27,8 @@ public interface ChatsService {
     public void deleteChat(UUID chatId, UUID userId);
     
     public List<Message> getAllMessages(UUID chatId, UUID userId);
+    
+    public String getSummarizedTitle(UUID chatId, UUID userId);
+    
+    public void setNewTitle(UUID chatId, String title, UUID userId);
 }

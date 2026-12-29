@@ -132,4 +132,24 @@ public class ChatsServiceImpl implements ChatsService {
     public List<Message> getAllMessages(UUID chatId, UUID userId) {
         return msgDao.getByChatId(chatId, userId);
     }
+    
+    @Override
+    public String getSummarizedTitle(UUID chatId, UUID userId) {
+        String chatHistory = msgDao.getChatHistory(chatId, userId);
+        
+        if(chatHistory == null) {
+            throw new ChatNotFoundException(chatId);
+        }
+        
+        return chatbot.createTitle(chatHistory);
+    } 
+    
+    @Override
+    public void setNewTitle(UUID chatId, String title, UUID userId) {
+        boolean res = chatDao.setTitle(chatId, title, userId);
+        
+        if(!res) {
+            throw new ChatNotFoundException(chatId);
+        }
+    } 
 }

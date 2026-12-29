@@ -6,6 +6,7 @@ import io.quarkus.security.Authenticated;
 import si.lj.uni.fri.plantcare_chatbot.model.Chat;
 import si.lj.uni.fri.plantcare_chatbot.model.Message;
 import si.lj.uni.fri.plantcare_chatbot.model.NewMessage;
+import si.lj.uni.fri.plantcare_chatbot.model.NewTitle;
 import si.lj.uni.fri.plantcare_chatbot.model.Context;
 
 import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
@@ -82,6 +83,19 @@ public class ChatsResource implements ChatsApi {
         return chats.getAllMessages(chatId, userId).stream().map(ChatsResource::toDto).toList();
     }
     
+    @Override
+    public String getSummarizedTitle(UUID chatId) {
+        UUID userId = UUID.fromString(jwt.getClaim("sub"));
+        
+        return chats.getSummarizedTitle(chatId, userId);
+    }
+    
+    @Override
+    public void setNewTitle(UUID chatId, NewTitle title) {
+        UUID userId = UUID.fromString(jwt.getClaim("sub"));
+        
+        chats.setNewTitle(chatId, title.getTitle(), userId);
+    }
     
     private static Chat toDto(si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat chat) {
         return new Chat()

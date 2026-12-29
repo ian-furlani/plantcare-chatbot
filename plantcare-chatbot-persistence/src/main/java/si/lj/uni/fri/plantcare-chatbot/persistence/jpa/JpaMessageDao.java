@@ -56,7 +56,13 @@ public class JpaMessageDao implements MessageDao {
     
     @Override
     public String getChatHistory(UUID chatId, UUID userId) {
-        return repo.getMsgByChatId(chatId, userId)
+        List<MessageEntity> messages = repo.getMsgByChatId(chatId, userId);
+        
+        if(messages.isEmpty()) {
+            return null;
+        }
+        
+        return messages
                 .stream()
                 .map(message -> formatMessageContents(message.toDomain()))
                 .collect(Collectors.joining("\n"));
