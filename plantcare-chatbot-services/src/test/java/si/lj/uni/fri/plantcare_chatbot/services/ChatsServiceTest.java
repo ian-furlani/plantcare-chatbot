@@ -118,8 +118,8 @@ public class ChatsServiceTest {
             //~ .thenReturn(context);
             
         InvocationParameters params = InvocationParameters.from(Map.of("chatId", testChatId, "userId", testUserId));
-            
-        when(chatbot.sendPrompt(content, testChatId, params))
+         
+        when(chatbot.sendPrompt(content, "general", testChatId, params))
             .thenReturn(Multi.createFrom().items(
                     "Hello!",
                     " How a",
