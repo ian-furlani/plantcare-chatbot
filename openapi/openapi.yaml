@@ -144,9 +144,12 @@ components:
           format: date-time
     NewMessage:
       type: object
+      required: [content]
       properties:
         content:
           type: string
+        context:
+          $ref: "#/components/schemas/Context"
     Message:
       type: object
       required: [id]
@@ -165,3 +168,14 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/Chat'
+    Context:
+      type: object
+      required: [speciesId, ownershipId]
+      properties:
+        speciesId: 
+          type: string
+          format: UUID
+        ownershipId:
+          type: string
+          format: UUID
+    

@@ -6,6 +6,7 @@ import io.quarkus.security.Authenticated;
 import si.lj.uni.fri.plantcare_chatbot.model.Chat;
 import si.lj.uni.fri.plantcare_chatbot.model.Message;
 import si.lj.uni.fri.plantcare_chatbot.model.NewMessage;
+import si.lj.uni.fri.plantcare_chatbot.model.Context;
 
 import si.lj.uni.fri.plantcare_chatbot.services.ChatsService;
 
@@ -43,8 +44,13 @@ public class ChatsResource implements ChatsApi {
     @Blocking
     public Multi<String> createNewMessage(UUID chatId, NewMessage message) {
         UUID userId = UUID.fromString(jwt.getClaim("sub"));
-
-        return chats.createNewMessage(chatId, message.getContent(), userId);
+        Context context = message.getContext();
+            
+        if(context == null) {
+            return chats.createNewMessage(chatId, message.getContent(), userId, null);
+        } else {
+            return chats.createNewMessage(chatId, message.getContent(), userId, toDomain(context));
+        }
     }
 
     @Override
@@ -98,6 +104,12 @@ public class ChatsResource implements ChatsApi {
                 chat.getTitle(),
                 userId,
                 chat.getCreatedAt()
+        );
+    }
+    private static si.lj.uni.fri.plantcare_chatbot.persistence.model.Context toDomain(Context context) {
+        return new si.lj.uni.fri.plantcare_chatbot.persistence.model.Context(
+                context.getSpeciesId(),
+                context.getOwnershipId()
         );
     }
 }

@@ -5,6 +5,7 @@ import dev.langchain4j.invocation.InvocationParameters;
 
 import si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat;
 import si.lj.uni.fri.plantcare_chatbot.persistence.model.Message;
+import si.lj.uni.fri.plantcare_chatbot.persistence.model.Context;
 
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.JpaChatDao;
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.JpaMessageDao;
@@ -19,6 +20,7 @@ import jakarta.inject.Inject;
 
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
 import java.util.UUID;
 import java.time.OffsetDateTime;
 
@@ -63,7 +65,7 @@ public class ChatsServiceImpl implements ChatsService {
     
     
     @Override
-    public Multi<String> createNewMessage(UUID chatId, String content, UUID userId) {
+    public Multi<String> createNewMessage(UUID chatId, String content, UUID userId, Context context) {
         
         if(content.isEmpty()) {
             throw new MessageIsEmptyException();
@@ -83,19 +85,19 @@ public class ChatsServiceImpl implements ChatsService {
         // prepare some fields for chatbot message              
         UUID chatMsgId = UUID.randomUUID();
         StringBuilder chatbotMsg = new StringBuilder(); 
+                
+        Map<String, Object> paramMap = new HashMap<>();
+        paramMap.put("chatId", chatId);
+        paramMap.put("userId", userId);
         
-        // construct string from past messages to pass as context
-        String context = msgDao.getChatHistory(chatId, userId);
-        
-        InvocationParameters params = InvocationParameters.from(
-            Map.of(
-                "chatId", chatId,
-                "userId", userId
-            )
-        );
+        if(context != null) {
+            paramMap.put("speciesId", context.speciesId());
+            paramMap.put("ownershipId", context.ownershipId());
+        }
+        InvocationParameters params = InvocationParameters.from(paramMap);
         
         // chatbot response stream. On completion construct the chatbot message and save to db
-        Multi<String> response = chatbot.sendPrompt(content, context, params)
+        Multi<String> response = chatbot.sendPrompt(content, chatId, params)
             .onItem()
             .invoke(chatbotMsg::append)
             .onCompletion()

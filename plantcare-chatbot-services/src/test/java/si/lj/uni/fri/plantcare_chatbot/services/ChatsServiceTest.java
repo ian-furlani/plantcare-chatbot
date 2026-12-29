@@ -20,6 +20,7 @@ import dev.langchain4j.invocation.InvocationParameters;
 
 import si.lj.uni.fri.plantcare_chatbot.persistence.model.Chat;
 import si.lj.uni.fri.plantcare_chatbot.persistence.model.Message;
+import si.lj.uni.fri.plantcare_chatbot.persistence.model.Context;
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.JpaChatDao;
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.JpaMessageDao;
 import si.lj.uni.fri.plantcare_chatbot.persistence.jpa.MessageRole;
@@ -64,6 +65,8 @@ public class ChatsServiceTest {
     
     Chat testChat = new Chat(testChatId, "How to take care of monsteras.", testUserId, testTime);
     ChatEntity testChatEntity = ChatEntity.fromDomain(testChat);
+    
+    Context testContext = new Context(UUID.randomUUID(), UUID.randomUUID());
     
     @Test
     void testGetAllChats() {
@@ -110,13 +113,13 @@ public class ChatsServiceTest {
     void testCreateNewMessage() {
         String content = "Hello!";
         
-        String context = "USER: Starting chat\nYOU: Ok\n"; 
-        when(msgDao.getChatHistory(testChatId, testUserId))
-            .thenReturn(context);
+        //~ String context = "USER: Starting chat\nYOU: Ok\n"; 
+        //~ when(msgDao.getChatHistory(testChatId, testUserId))
+            //~ .thenReturn(context);
             
         InvocationParameters params = InvocationParameters.from(Map.of("chatId", testChatId, "userId", testUserId));
             
-        when(chatbot.sendPrompt(content, context, params))
+        when(chatbot.sendPrompt(content, testChatId, params))
             .thenReturn(Multi.createFrom().items(
                     "Hello!",
                     " How a",
@@ -131,7 +134,7 @@ public class ChatsServiceTest {
         
         
         List<String> response = service
-            .createNewMessage(testChatId, content, testUserId)
+            .createNewMessage(testChatId, content, testUserId, null)
             .collect()
             .asList()
             .await()
@@ -145,7 +148,7 @@ public class ChatsServiceTest {
     void testCreateNewMessageEmptyMessageException() {
         assertThrows(
             MessageIsEmptyException.class,
-            () -> service.createNewMessage(testChatId, "", testUserId)
+            () -> service.createNewMessage(testChatId, "", testUserId, testContext)
         );
     };
     
@@ -156,7 +159,7 @@ public class ChatsServiceTest {
             
         assertThrows(
             ChatNotFoundException.class,
-            () -> service.createNewMessage(testChatId, "Hello", testUserId)
+            () -> service.createNewMessage(testChatId, "Hello", testUserId, testContext)
         );
     }
     
