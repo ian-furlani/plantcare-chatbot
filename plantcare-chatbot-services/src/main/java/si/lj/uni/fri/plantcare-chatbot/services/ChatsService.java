@@ -22,7 +22,7 @@ public interface ChatsService {
     
     // creates a new message linked to existing chat, sends the contents
     // to chatbot and streams the response
-    public Multi<String> createNewMessage(UUID chatId, String content, UUID userId, Context context);
+    public Multi<String> createNewMessage(UUID chatId, String content, UUID userId, String accessToken, Context context);
     
     public void deleteChat(UUID chatId, UUID userId);
     

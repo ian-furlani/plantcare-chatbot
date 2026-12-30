@@ -11,6 +11,8 @@ info:
 servers:
   - url: http://localhost:8081/v1
     description: development
+security:
+  - bearerAuth: []
 tags:
   - name: chats
     description: Users chats
@@ -92,6 +94,8 @@ paths:
             text/event-stream:
               schema:
                 type: string
+        "401":
+          $ref: 'components/responses/Unauthorized.yaml'
     delete:
       tags: [chats]
       operationId: deleteChat
@@ -168,7 +172,14 @@ paths:
                 type: string
         "404":
           $ref: 'components/responses/NotFound.yaml'   
+        "401":
+          $ref: 'components/responses/Unauthorized.yaml'
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     Chat:
       type: object

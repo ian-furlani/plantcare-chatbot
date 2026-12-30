@@ -65,7 +65,7 @@ public class ChatsServiceImpl implements ChatsService {
     
     
     @Override
-    public Multi<String> createNewMessage(UUID chatId, String content, UUID userId, Context context) {
+    public Multi<String> createNewMessage(UUID chatId, String content, UUID userId, String accessToken, Context context) {
         
         if(content.isEmpty()) {
             throw new MessageIsEmptyException();
@@ -91,6 +91,8 @@ public class ChatsServiceImpl implements ChatsService {
         Map<String, Object> paramMap = new HashMap<>();
         paramMap.put("chatId", chatId);
         paramMap.put("userId", userId);
+        // forwarded to plantcare-core by the tools; never part of the prompt
+        paramMap.put("accessToken", accessToken);
         
         if(context != null) {
             paramMap.put("speciesId", context.speciesId());
