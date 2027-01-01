@@ -2,6 +2,7 @@ package si.lj.uni.fri.plantcare_chatbot.services.external;
 
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.PathParam;
 
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
@@ -12,9 +13,13 @@ public interface PlantcareClient {
     
     @GET
     @Path("/users/plants/{ownershipId}")
-    OwnershipDto getPlantOwnershipData(@PathParam("ownershipId") String ownershipId);
+    OwnershipDto getPlantOwnershipData(
+        @HeaderParam("Authorization") String authorization,
+        @PathParam("ownershipId") String ownershipId);
     
     @GET
     @Path("/plants/species/{speciesId}")
-    SpeciesDto getPlantSpeciesData(@PathParam("speciesId") String speciesId);
+    SpeciesDto getPlantSpeciesData(
+        @HeaderParam("Authorization") String authorization,
+        @PathParam("speciesId") String speciesId);
 }

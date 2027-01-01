@@ -48,9 +48,9 @@ public class ChatsResource implements ChatsApi {
         Context context = message.getContext();
             
         if(context == null) {
-            return chats.createNewMessage(chatId, message.getContent(), userId, null);
+            return chats.createNewMessage(chatId, message.getContent(), userId, jwt.getRawToken(), null);
         } else {
-            return chats.createNewMessage(chatId, message.getContent(), userId, toDomain(context));
+            return chats.createNewMessage(chatId, message.getContent(), userId, jwt.getRawToken(), toDomain(context));
         }
     }
 

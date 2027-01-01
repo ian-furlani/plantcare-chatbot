@@ -79,7 +79,10 @@ public class ChatsResourceTest {
         NewMessage msg = new NewMessage();
         msg.setContent(prompt);
         
-        when(service.createNewMessage(testChatId, prompt, testUserId, null))
+        when(jwt.getRawToken())
+            .thenReturn("token");
+
+        when(service.createNewMessage(testChatId, prompt, testUserId, "token", null))
             .thenReturn(
                 Multi.createFrom().items(
                     "Do no",

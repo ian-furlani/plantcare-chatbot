@@ -113,7 +113,7 @@ public class ChatsServiceTest {
     void testCreateNewMessage() {
         String content = "Hello!";
         
-        InvocationParameters params = InvocationParameters.from(Map.of("chatId", testChatId, "userId", testUserId));
+        InvocationParameters params = InvocationParameters.from(Map.of("chatId", testChatId, "userId", testUserId, "accessToken", "token"));
          
         when(chatbot.sendPrompt(content, "general", testChatId, params))
             .thenReturn(Multi.createFrom().items(
@@ -130,7 +130,7 @@ public class ChatsServiceTest {
         
         
         List<String> response = service
-            .createNewMessage(testChatId, content, testUserId, null)
+            .createNewMessage(testChatId, content, testUserId, "token", null)
             .collect()
             .asList()
             .await()
@@ -144,7 +144,7 @@ public class ChatsServiceTest {
     void testCreateNewMessageEmptyMessageException() {
         assertThrows(
             MessageIsEmptyException.class,
-            () -> service.createNewMessage(testChatId, "", testUserId, testContext)
+            () -> service.createNewMessage(testChatId, "", testUserId, "token", testContext)
         );
     };
     
@@ -155,7 +155,7 @@ public class ChatsServiceTest {
             
         assertThrows(
             ChatNotFoundException.class,
-            () -> service.createNewMessage(testChatId, "Hello", testUserId, testContext)
+            () -> service.createNewMessage(testChatId, "Hello", testUserId, "token", testContext)
         );
     }
     

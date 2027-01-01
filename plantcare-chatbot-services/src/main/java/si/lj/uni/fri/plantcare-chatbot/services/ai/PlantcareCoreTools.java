@@ -27,11 +27,16 @@ public class PlantcareCoreTools {
     @Tool
     public OwnershipDto getCurrentPageData(InvocationParameters params) {
         String ownershipId = params.get("ownershipId").toString();
-        return coreClient.getPlantOwnershipData(ownershipId);
+        return coreClient.getPlantOwnershipData(authorization(params), ownershipId);
     }
     @Tool
     public SpeciesDto getCurrentPagePlantData(InvocationParameters params) {
         String speciesId = params.get("speciesId").toString();
-        return coreClient.getPlantSpeciesData(speciesId);
+        return coreClient.getPlantSpeciesData(authorization(params), speciesId);
+    }
+
+    /* plantcare-core only answers requests made on behalf of the logged in user */
+    private static String authorization(InvocationParameters params) {
+        return "Bearer " + params.get("accessToken");
     }
 }
